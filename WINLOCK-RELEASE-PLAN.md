@@ -1,0 +1,64 @@
+# WinLock development and release plan
+
+18 December 2026 · Starting build 0.32.2 · Proposed milestones through 1.0
+
+**Hold general distribution.** The unchanged signed 0.32.2 package [passed the two-hour Server 2025 protocol](bin/WinLock-0.32.2-qualification.md). Next verify recovery under faults and establish which ordinary Windows applications WinLock can identify safely. Expand enforcement only for combinations of scope, address family and operating system that pass their own tests.
+
+This is the current release sequence. It supersedes conflicting version targets and 24-hour test requirements in older plans. Keep the [native acceptance matrix](ENFORCEMENT-PLAN.md#5-native-acceptance-matrix) and [routed fixture guide](docs/ROUTED-QUALIFICATION.md) for detailed test design.
+
+## Desktop work
+
+Follow the [Control Center 2.0 plan](docs/CONTROL-CENTER-2-PLAN.md) alongside phases 2–10. Start with accurate status, full-window navigation and recovery access. Keep each new enforcement action behind its native qualification gate.
+
+The 0.32.9 development candidate implements the desktop portions of increments 1–7 and the [keyboard, help and redaction work](docs/DESKTOP-HELP.md) from increment 8, including [Arm once](docs/ARM-ONCE.md), [Shadow Defense](docs/SHADOW.md), the [manual policy editor](docs/POLICY-EDITOR.md) and [incident response](docs/RESPONSE.md#incident-response). [Native acceptance](docs/CONTROL-CENTER-ACCEPTANCE.md) remains open. Signed Server 2025 desktop trials are recorded by version. Native accessibility, Windows 11 and production qualification remain open.
+
+## Current evidence
+
+Phase 1 passed with 121 checks and eight verified routed releases. Phases 2 and 3 have local diagnostic and test changes awaiting native validation. The [load companion](scripts/windows-coverage-load.ps1) covers minutes 30–90.
+
+### Earlier evidence
+
+The [0.32.2 validation report](bin/WinLock-0.32.2-validation.md) covers a signed upgrade, 40 minutes of healthy observations, 713 concurrent audit reads, three routed Shield trials, three routed Scalpel trials and one pre-armed intervention with automatic recovery. The first build stopped at minute 71. A database lock was reproduced separately. The cause of that service exit is still unconfirmed.
+
+The routed proof used a cooperative client, an idle TCP connection and two listeners on one Linux VM. It proves a limited case. It leaves ordinary client visibility, sustained protection after a disconnect, independent host recovery, Windows 11 and long-term reliability open. The current one-shot controller needs administrator authorization and a running controller process. It does not provide continuous unattended coverage.
+
+## Release sequence
+
+| Phase | Deliverable | Evidence required to advance |
+|---|---|---|
+| 1 · 0.32.2 qualification | Repeat the signed build under database read load and audited collection. | Pass the two-hour protocol below without changing binaries, restarting the service or relaxing checks. |
+| 2 · 0.32.x recovery | Diagnose storage contention and service exits. Show last healthy sample, failure stage and recovery state. Preserve pause, cooldown and unresolved receipts. | Test locks below and above five seconds, full storage, interrupted writes, damaged history, worker hang, watchdog loss, restart, reboot and sleep. A fault must never leave an unreported block or trigger reapplication. |
+| 3 · 0.33.0 application identity | Show which ordinary applications are identifiable and why others are excluded. Bind observations to process start, executable path, digest and destination. | Use unmodified standard-user clients without the fixture permission grant. Test two paths, multiple instances, swapped clients, PID reuse, replaced images, linked paths, inaccessible processes and shared hosts. Refuse ambiguous matches. |
+| 4 · 0.33.x network controls | Admin editor for protected networks, exceptions, response limits and recovery targets. Preview affected apps and ports. Show active countdown, release, pause and rollback evidence. | Verify new TCP denial and restoration with independent target, recovery and unrelated services. Test existing sessions, reconnection, keepalives, unaffected UDP, other destinations and management access. Qualify IPv4 and IPv6 separately. |
+| 5 · 0.34.0 detection | Explain repeated suspicious outbound connections, clustered failed sign-ins, unusual process starts, file bursts, startup changes and audit loss. Group related evidence into one incident. | Each detector has labeled positive, benign and incomplete examples. Show evidence age, affected objects, plausible benign explanations and missing sources. Test installers, updaters, backups, shared VPNs and service retries. |
+| 6 · 0.34.x shadow policies | Simulate per-detector policies with maintenance windows, local exclusions, scope ceilings, version history and operator feedback. | Compare decisions against held-out labels. Publish true and false positives, misses, abstentions, duplicates, latency and sample sizes by detector. Require zero proposed actions on protected targets, stale evidence or unverified owners. Keep other detectors advisory until their response is separately qualified. |
+| 7 · 0.35.0 one-shot defense | Put the proven one-shot flow in Admin with an explicit scope, expiry, operator identity, explanation, notification and case record. | Test arming before and after eligibility with the desktop closed. Require one action maximum, no renewal, a ten-minute arming window, at least 21 minutes of cooldown, and verified automatic removal. Reject simultaneous requests and restarts that replay consent. |
+| 8 · 0.35.x unattended pilot | Add an optional local policy runner for qualified Scalpel pairs. Require explicit enrollment, policy expiry, per-device limits, visible status and a persistent emergency stop. | Revalidate at each action. Test disabled, expired and revoked policies, stale or missing monitoring, clock changes, offline Exchange, concurrent operators and failed recovery. Disable new action on uncertainty. No silent enrollment or escalation to Shield. |
+| 9 · 0.36.0 production qualification | Freeze and sign one candidate. Test clean install, upgrade, repair, rollback, uninstall, five fresh desktop launches, standard-user denial and administrator confirmations. | Run the full two-hour protocol on each claimed platform. Verify signatures, timestamp, hashes, resource use, default permissions, policy restoration and no leftover rules. Publish a Server-only support matrix if a licensed Windows 11 test remains unavailable. |
+| 10 · 0.36.x Academy pilot | Prepare the free installer, rollback build, checksums, illustrated user and administrator manuals, quick start, recovery drill, screenshots and redacted results. | Verify clean downloads and installation from staging. Link both manuals from Downloads and the product page. Exercise rollback on a pilot machine. Publish through Codex CLI only after an explicit release decision. |
+| 11 · 0.37.x Sledgehammer simulation | Map emergency isolation impact, including DNS, identity, VPN, time, management, recovery, IPv4 and IPv6. Show exactly what would remain reachable. | Require a working independent console and two genuinely independent recovery paths. Refuse remote-only operation, missing dependencies and uncertain routes. Prove the preview changes nothing. |
+| 12 · 0.38.x isolation lab | Build a manual, short-lived isolation trial with typed machine confirmation, separate watchdog, local emergency release and a durable receipt. | On disposable hardware test each route loss, controller failure, sleep, reboot, policy drift and deadline expiry. Preserve approved essentials and restore only WinLock-owned changes. Any lockout keeps live isolation disabled. Never automate isolation. |
+| 13 · 0.39–0.40 administrator tools | Audit existing Admin features before filling gaps in service, startup, task, session, account and firewall controls. Provide dependency checks, previews and action history. | Protect the active operator, last administrator, system and centrally managed resources. Verify rollback of reversible changes without overwriting independent edits. Clearly label irreversible operations and require individual approval. |
+| 14 · 0.41–0.49 pilot expansion | Harden diagnostics, accessibility, updates, evidence retention, offline operation and optional HoneyMesh sharing. Add pilot feedback and support workflows. | Prove local protection works without a subscription or internet access. Test consent, redaction, revoked membership, stale bans and disconnected recovery. A shared ban alone never authorizes a local action. |
+| 15 · 1.0 stable | Ship only supported, tested modes. Maintain a versioned compatibility matrix, incident runbook, update and rollback instructions, and a known-limitations page. | Reproduce the signed release checks, complete a staged upgrade and rollback, and resolve or disable every mode with an open safety failure. A separate isolation failure must not delay a safe release with isolation disabled. |
+
+## Phase 1 protocol · completed on Server 2025
+
+Use the [signed package](bin/signed-0.32.2/WinLock-windows-amd64.zip) with SHA-256 `f00c9268d1f1a7f48648ed7ec65c5e7782483ddd3d1ec316d6a9581665591012`. Verify against the [inventory](bin/signed-0.32.2/SHA256SUMS.windows). Do not rebuild during the run. If a fix changes the package, assign a new version and restart qualification separately.
+
+1. **Prepare locally.** Check Go tests, race tests, Windows vet, UI fixtures and signed payload verification. Review the [coverage monitor](scripts/windows-coverage.ps1) and [database regression](internal/evidence/contention_test.go). Prepare evidence retrieval before the lab expires. Record baseline settings and confirm recovery access. Use a separately approved cost and cleanup window for any new paid lab.
+2. **Minutes 0–30.** Start timing after signed installation, audit opt-in and a fresh service sample. Close the dashboard. Record process start, PID, sequence, sample age, Security read state, subscription, watcher, gaps, drops, memory, handles and database growth every minute.
+3. **Minutes 30–60.** Run concurrent audit and export reads. Replay representative bursts around the old 100-record and 256-event limits. Keep deliberate overflow and destructive fault injection in separate tests. Verify expected records against the Windows source.
+4. **Minutes 60–90.** Keep concurrent reads active across minute 71. Recreate the previous overlap of shadow evaluation, fresh observations and approved one-shot decision checks. Record denial, unrelated traffic and rollback separately. Do not include reboot or deliberate service interruption in this run.
+5. **Minutes 90–120.** Return to normal load. Check for stalled collection, delayed evidence, retained filters and resource growth. Save the minute-120 reading before restoring settings.
+6. **Close out.** Export the full CSV, audit results, service events, receipts, any local failure diagnostic and configuration comparison. Restore prior settings and verify deletion of all temporary resources. Keep raw evidence private and issue a redacted summary.
+
+**Pass criteria.** At least 7,200 seconds on one signed build, 121 successful checks including minute zero, five successful audit and workload rounds at minutes 0, 30, 60, 90 and 120, and 20 of 20 planted events. Require one continuous process, fresh advancing observations, no unexpected issues, gaps or drops, verified rollback and settings restoration. The current monitor stops on a third failure. A single failure already disqualifies the run. Preserve partial results. A recovery run or replay cannot fill missing minutes.
+
+## Decision rules across releases
+
+- Observe remains the free default. Local protection is free. The optional [$5 HoneyMesh exchange](https://honeymesh.io/subscribe) is for shared intelligence. No billing cadence is assumed here.
+- Distinguish observed, simulated, installed, independently denied, released and recovery verified in every receipt. Keep unresolved actions visible. A successful filter installation alone does not prove traffic denial.
+- For each supported normal enforcement scenario, require three consecutive passes on the exact candidate. Run each injected failure at least once. A skip remains open. Report false positives with denominators and agree on detector-specific thresholds before scoring held-out data.
+- No automatic widening of scope. A failed Scalpel decision returns to review. Requiring fresh evidence can shorten a block if the connection disappears. Do not advertise a guaranteed minimum duration.
+- Track support separately by build, operating system, IP family and response mode. Two-hour tests support narrow claims about those conditions. They do not establish multi-day reliability.

@@ -1,0 +1,28 @@
+{
+  "ChangeSetId": "426yml1fmrsbq5w2vul9rmomb",
+  "ChangeSetArn": "arn:aws:aws-marketplace:us-east-1:740185440674:AWSMarketplace/ChangeSet/426yml1fmrsbq5w2vul9rmomb",
+  "ChangeSetName": "WinLock support",
+  "Intent": "APPLY",
+  "StartTime": "2026-12-21T00:05:21Z",
+  "EndTime": "2026-12-21T00:05:35Z",
+  "Status": "SUCCEEDED",
+  "ChangeSet": [
+    {
+      "ChangeType": "UpdateSupportTerms",
+      "Entity": {
+        "Type": "Offer@1.0",
+        "Identifier": "offer-i227n257eaozm@2"
+      },
+      "Details": "{\"Terms\":[{\"RefundPolicy\":\"For a full refund of WinLock software charges, email support@tech-academy.online within 7 days of purchase with your AWS Marketplace agreement ID. AWS infrastructure charges are excluded.\",\"Type\":\"SupportTerm\"}]}",
+      "DetailsDocument": {
+        "Terms": [
+          {
+            "RefundPolicy": "For a full refund of WinLock software charges, email support@tech-academy.online within 7 days of purchase with your AWS Marketplace agreement ID. AWS infrastructure charges are excluded.",
+            "Type": "SupportTerm"
+          }
+        ]
+      },
+      "ErrorDetailList": []
+    }
+  ]
+}

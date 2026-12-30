@@ -1,0 +1,128 @@
+name: WinLock Windows validation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm --prefix ui ci
+      - run: npm --prefix ui run build
+      - run: go test -tags production ./...
+      - run: go vet -tags production ./...
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/release.py --windows-only --ci-baseline
+      - run: python scripts/release.py --windows-only
+      - name: Reject a modified embedded payload
+        shell: pwsh
+        run: |
+          python -c "from pathlib import Path; p=Path('bin/WinLock-Setup.exe').read_bytes(); c=Path('canary.txt').read_bytes(); assert p.count(c)==1; Path('damaged.exe').write_bytes(p.replace(c,b'X'*len(c)))"
+          if ($LASTEXITCODE) { throw "Tamper fixture failed" }
+          $result = & .\damaged.exe verify-package 2>&1
+          if (!$LASTEXITCODE -or "$result" -notmatch "integrity check failed") { throw "Tampering was not detected" }
+          exit 0
+      - run: go build -o receiver.exe ./cmd/receiver
+      - name: Record tested source and artifact hashes
+        shell: pwsh
+        run: |
+          "revision=$env:GITHUB_SHA" | Set-Content validation.txt
+          Get-FileHash bin/agent.exe, bin/dashboard.exe, bin/control.exe, bin/WinLock-Setup.exe, receiver.exe | ForEach-Object {
+            "$($_.Hash) $(Split-Path $_.Path -Leaf)" | Add-Content validation.txt
+          }
+      - name: Smoke test the installed service on the ephemeral runner
+        shell: pwsh
+        run: |
+          .\receiver.exe -init 127.0.0.1:19447
+          if ($LASTEXITCODE) { throw "Receiver init failed" }
+          .\receiver.exe -invite ci.invite -label ci-windows
+          if ($LASTEXITCODE) { throw "Invitation failed" }
+          $receiver = Start-Process .\receiver.exe -ArgumentList '-serve' -PassThru
+          $env:WINLOCK_FLEET_DB = Join-Path $PWD 'winlock-state\fleet.db'
+          .\bin\baseline\WinLock-Setup.exe install
+          if ($LASTEXITCODE) { throw "Install failed" }
+          try {
+            $env:WINLOCK_SERVICE_DRILL = "1"
+            go test -count=1 -v -tags production -run '^TestNativeManagedService$' ./cmd/dashboard
+            if ($LASTEXITCODE) { throw "Managed lab service failed" }
+            Remove-Item Env:WINLOCK_SERVICE_DRILL
+            $env:WINLOCK_SMOKE = "1"
+            $env:WINLOCK_SNAPSHOT_SMOKE = "1"
+            go test -count=1 -tags production -run "TestServicePipe|TestDesktopSnapshot" ./cmd/dashboard
+            if ($LASTEXITCODE) { throw "Service pipe failed" }
+            $agent = Get-Process -Id (Get-CimInstance Win32_Service -Filter "Name='WinLock'").ProcessId
+            $cpu = $agent.CPU
+            go test -count=1 -v -tags production -run TestNativeActivity ./cmd/dashboard | Tee-Object -FilePath validation.txt -Append
+            if ($LASTEXITCODE) { throw "Activity workload failed" }
+            $agent.Refresh()
+            "Workload CPU seconds=$($agent.CPU - $cpu) Working set bytes=$($agent.WorkingSet64)" | Add-Content validation.txt
+            $control = "$env:ProgramFiles\WinLock\control.exe"
+            & $control audit
+            if ($LASTEXITCODE) { throw "Audit failed" }
+            $snapshot = & $control export | ConvertFrom-Json
+            if (!$snapshot.Latest.Host) { throw "Export failed" }
+            & $control enroll ci.invite
+            if ($LASTEXITCODE) { throw "Enrollment failed" }
+            "metrics-v1" | Set-Content -Encoding ascii "$env:ProgramFiles\WinLock\secrets\pilot.enabled"
+            Restart-Service WinLock
+            go test -count=1 -tags production -run TestServicePipe ./cmd/dashboard
+            if ($LASTEXITCODE) { throw "Restart failed" }
+            go test -count=1 -v -tags production -run TestNativeDelivery ./cmd/dashboard
+            if ($LASTEXITCODE) { throw "No telemetry" }
+            $next = & $control export | ConvertFrom-Json
+            if ($next.Latest.Sequence -le $snapshot.Latest.Sequence -or [datetime]$next.Latest.At -le [datetime]$snapshot.Latest.At) { throw "History did not advance after restart" }
+            $identity = "$env:ProgramFiles\WinLock\secrets\device.json"
+            $saved = (Get-FileHash $identity).Hash
+            $version = (Get-Content VERSION -Raw).Trim()
+            foreach ($action in @('install','rollback','install')) {
+              & .\bin\WinLock-Setup.exe $action
+              if ($LASTEXITCODE) { throw "Failed $action" }
+              & .\bin\WinLock-Setup.exe verify
+              if ($LASTEXITCODE) { throw "Installed hashes invalid" }
+              $expected = if ($action -eq 'rollback') { '0.0.1' } else { $version }
+              if ((& $control version) -ne $expected) { throw "Wrong version" }
+              if ((Get-FileHash $identity).Hash -ne $saved) { throw "Identity changed" }
+              $history = & $control audit | ConvertFrom-Json
+              if ($LASTEXITCODE -or $history.Count -lt 2) { throw "History lost" }
+            }
+            Copy-Item .\scripts\Test-WinLock.ps1 .\bin\Test-WinLock.ps1
+            .\bin\Test-WinLock.ps1 | Tee-Object -FilePath validation.txt -Append
+            "Passed service checks, upgrade, rollback, identity and evidence continuity" | Add-Content validation.txt
+          } finally {
+            Stop-Process -Id $receiver.Id -ErrorAction SilentlyContinue
+            .\bin\WinLock-Setup.exe remove
+          }
+          if ($LASTEXITCODE) { throw "Service deletion failed" }
+          if (Get-Service WinLock -ErrorAction SilentlyContinue) { throw "Service still registered" }
+          if (Test-Path "$env:ProgramFiles\WinLock\agent.exe") { throw "Agent remains" }
+          if (!(Test-Path "$env:ProgramFiles\WinLock\data\observe.db")) { throw "Missing retained evidence" }
+          if (Get-Process agent -ErrorAction SilentlyContinue | Where-Object Path -eq "$env:ProgramFiles\WinLock\agent.exe") { throw "Agent still running" }
+      - name: Verify isolated loopback firewall rollback
+        shell: pwsh
+        run: |
+          $env:WINLOCK_WFP_DRILL = "1"
+          go test -count=1 -v -timeout 240s -run '^Test(WFPRollback|LiveScopes|WatchdogRelease)$' ./cmd/control | Tee-Object -FilePath validation.txt -Append
+          if ($LASTEXITCODE) { throw "WFP rollback drill failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winlock-windows-pilot
+          path: |
+            bin/WinLock-windows-amd64.zip
+            bin/WinLock-Setup.exe
+            bin/SHA256SUMS.windows
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-validation
+          path: validation.txt

@@ -1,0 +1,12 @@
+[
+  {
+    "ChangeType": "UpdateVisibility",
+    "Entity": {
+      "Type": "AmiProduct@1.0",
+      "Identifier": "prod-stlodxhqf7p72@6"
+    },
+    "DetailsDocument": {
+      "TargetVisibility": "Public"
+    }
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "ChangeType": "AddDeliveryOptions",
+    "Entity": {
+      "Type": "AmiProduct@1.0",
+      "Identifier": "prod-stlodxhqf7p72@4"
+    },
+    "DetailsDocument": {
+      "Version": {
+        "VersionTitle": "0.32.9",
+        "ReleaseNotes": "Windows Server 2025 with signed WinLock setup at first boot, local monitoring, investigation dashboard, Shadow Defense and optional Security log setup."
+      },
+      "DeliveryOptions": [
+        {
+          "Details": {
+            "AmiDeliveryOptionDetails": {
+              "AmiSource": {
+                "AmiId": "ami-0c6e05de93565292a",
+                "AccessRoleArn": "arn:aws:iam::740185440674:role/SentinelMarketplaceIngestion",
+                "ScanningPort": 3389,
+                "UserName": "Administrator",
+                "OperatingSystemName": "WIN2025",
+                "OperatingSystemVersion": "Windows Server 2025 Datacenter x86_64"
+              },
+              "RecommendedInstanceType": "t3.medium",
+              "SecurityGroups": [
+                {
+                  "IpProtocol": "tcp",
+                  "FromPort": 3389,
+                  "ToPort": 3389,
+                  "IpRanges": [
+                    "192.0.2.1/32"
+                  ]
+                }
+              ],
+              "UsageInstructions": "# WinLock 0.32.9 for Windows Server 2025\n\nThis image monitors the new server you launch. The standalone installer is also available free. No membership or exchange subscription is required. EC2, Windows, storage and network costs are separate from the hourly software price.\n\n## Launch and connect\n\n1. Choose an EC2 RSA key pair and keep the private key on your workstation. Use a 40 GiB or larger encrypted root volume, require IMDSv2 and attach an instance profile with Systems Manager core permissions. Select a security group with no inbound rules. Remove the Marketplace sample RDP rule for 192.0.2.1/32. Allow outbound access to Systems Manager over HTTPS and Microsoft certificate and update services over HTTP and HTTPS.\n2. Allow 15 to 20 minutes for first boot on a small instance. EC2Launch sets a unique Administrator password. A startup task verifies and installs WinLock, starts the service under LocalService, creates the Start menu shortcut and removes itself. Systems Manager may report Online before installation finishes.\n3. From an authorized workstation with AWS CLI and Session Manager plugin, replace INSTANCE_ID and run the following command. Keep the session open.\n\n    aws ssm start-session --region us-east-1 --target INSTANCE_ID --document-name AWS-StartPortForwardingSession --parameters portNumber=3389,localPortNumber=13389\n\n4. Use EC2 Get Windows password with your launch key. Connect your Remote Desktop client to 127.0.0.1:13389 as Administrator. Check the remote identity before accepting the certificate. Do not open public RDP. If the tunnel fails, check the instance profile, operator permissions, outbound connectivity and SSM Agent status.\n\n## Verify monitoring\n\nOpen WinLock from Start. Check for a fresh sample on the correct host. From elevated 64-bit Windows PowerShell run\n\n    Get-Service WinLock\n    & \"$env:ProgramFiles\\WinLock\\control.exe\" version\n    & \"$env:ProgramFiles\\WinLock\\control.exe\" audit\n\nExpect Running, version 0.32.9 and an evidence audit after at least two samples. If the shortcut is missing, check Get-ScheduledTaskInfo WinLockFirstBoot while setup is pending. Check network and certificate validation failures before retrying. Keep signature checks enabled.\n\n## Decide whether to add Security log coverage\n\nPartial data can appear before Security log access is granted. Review Activity and the collector warnings. Check local policy first.\n\n    $guide = \"$env:ProgramFiles\\WinLockEC2\\Set-WinLockAudit.ps1\"\n    & $guide -Action Status\n\nWith administrator approval, run the guide with -Action AccessOnly to grant read access under existing policy, or -Action Enable to also enable success auditing for process creation, termination and filtering platform connections. Confirm the prompt. This restarts WinLock and may increase event volume and record sensitive details. Check Activity again after the next sample. Run the guide with -Action Restore before uninstalling to undo its changes.\n\n## Investigate and recover\n\nStart with Incidents. Compare the timeline with Processes and Listeners. Save evidence to restricted storage. Review proposed actions in Shadow Defense before authorizing any response. Keep an independent recovery route available and avoid blocking management traffic. Check Recovery and fresh observations after any temporary restriction.\n\nClose Remote Desktop and the tunnel when finished. Stop or terminate the instance when monitoring is no longer needed. Preserve required evidence before termination. Retained storage can continue to incur charges.\n\nEmail support@tech-academy.online with the version, instance type and symptoms. Exclude credentials, keys and raw evidence.\n"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

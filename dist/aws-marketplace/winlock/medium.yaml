@@ -1,0 +1,115 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Single-use WinLock Windows test host. Delete after tests. Unsignalled deadline forces rollback if abandoned.
+Parameters:
+  Image:
+    Type: AWS::EC2::Image::Id
+Resources:
+  Lab:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.214.0.0/24
+      EnableDnsSupport: true
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+  Attachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Lab
+      InternetGatewayId: !Ref Gateway
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Lab
+      CidrBlock: 10.214.0.0/26
+      AvailabilityZone: us-east-1a
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Lab
+  Internet:
+    Type: AWS::EC2::Route
+    DependsOn: Attachment
+    Properties:
+      RouteTableId: !Ref Routes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Gateway
+  Associate:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref Routes
+      SubnetId: !Ref Subnet
+  Isolated:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref Lab
+      GroupDescription: No inbound rules. HTTP and HTTPS outbound only.
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+  Transfer:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - {Status: Enabled, ExpirationInDays: 1}
+  RunnerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: WinLockLab
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [ssm:UpdateInstanceInformation, ssmmessages:CreateControlChannel, ssmmessages:CreateDataChannel, ssmmessages:OpenControlChannel, ssmmessages:OpenDataChannel]
+                Resource: '*'
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub '${Transfer.Arn}/lab.zip'
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref RunnerRole]
+  TestKey:
+    Type: AWS::EC2::KeyPair
+    Properties:
+      KeyName: !Ref 'AWS::StackName'
+      PublicKeyMaterial: 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDYTwFxXhu2tYbVbdN5QzeG0wzFQhkjJwzaN/YL3F8BnR7V30BsuWSXjtKILGzRthS+P2l4V/870vcuE4gETR4X4BgHTtACgHiUoThbl1+kiekBlVvcbsN1ofFNxEVREQwigAtzEfp7CsjiaNEq/OE4IRi418OxIJ8O68HYu4kF55OIq1O0e8eqy+JkzNyGfPklYr/HRdFwGCZ5d029gWSM9+laejVjxwQ3WG0wT0/XoxQ8s9r53J+6uyq0S3Svfyq4mUjcmSSQT5ablC76xfEHQJ14aIjsOgT/jhB8jfj65cXtSN9b5L29z882jiyJupPm8nMYK80/PXSggoCX7t4H'
+  Windows:
+    Type: AWS::EC2::Instance
+    DependsOn: [Internet, Associate]
+    Properties:
+      KeyName: !Ref TestKey
+      ImageId: !Ref Image
+      InstanceType: t3.medium
+      CreditSpecification: {CPUCredits: standard}
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      InstanceInitiatedShutdownBehavior: terminate
+      IamInstanceProfile: !Ref Profile
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: true
+          DeleteOnTermination: true
+          SubnetId: !Ref Subnet
+          GroupSet: [!Ref Isolated]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 40, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      Tags:
+        - {Key: Name, Value: !Ref 'AWS::StackName'}
+  Deadline:
+    Type: AWS::CloudFormation::WaitCondition
+    DependsOn: Windows
+    CreationPolicy:
+      ResourceSignal: {Count: 1, Timeout: PT165M}

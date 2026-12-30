@@ -1,0 +1,23 @@
+{
+  "ChangeSetId": "2336fk5s70zeyw9beu4ssp75y",
+  "ChangeSetArn": "arn:aws:aws-marketplace:us-east-1:740185440674:AWSMarketplace/ChangeSet/2336fk5s70zeyw9beu4ssp75y",
+  "ChangeSetName": "WinLock public",
+  "Intent": "APPLY",
+  "StartTime": "2026-12-21T06:03:56Z",
+  "EndTime": "2026-12-21T06:08:25Z",
+  "Status": "SUCCEEDED",
+  "ChangeSet": [
+    {
+      "ChangeType": "UpdateVisibility",
+      "Entity": {
+        "Type": "AmiProduct@1.0",
+        "Identifier": "prod-stlodxhqf7p72@6"
+      },
+      "Details": "{\"TargetVisibility\":\"Public\"}",
+      "DetailsDocument": {
+        "TargetVisibility": "Public"
+      },
+      "ErrorDetailList": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "ChangeType": "CreateProduct",
+    "Entity": {
+      "Type": "AmiProduct@1.0"
+    },
+    "DetailsDocument": {
+      "ProductTitle": "WinLock for Windows Server 2025"
+    }
+  }
+]

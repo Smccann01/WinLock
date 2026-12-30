@@ -1,0 +1,13 @@
+[
+  {
+    "ChangeType": "UpdateInformation",
+    "Entity": {
+      "Type": "Offer@1.0",
+      "Identifier": "offer-i227n257eaozm@3"
+    },
+    "DetailsDocument": {
+      "Name": "WinLock for Windows Server 2025 - hourly",
+      "Description": "Monitor and investigate activity on one new Windows Server 2025 EC2 instance. Software is billed hourly by instance type. AWS infrastructure and Windows charges apply separately. No Academy or hosted exchange membership required."
+    }
+  }
+]

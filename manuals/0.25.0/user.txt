@@ -1,0 +1,243 @@
+# What WinLock watches
+Imagine a colleague asks whether an update opened a new network port. WinLock gives you three ways to answer. The dashboard shows what Windows reported recently. A review compares the current listener list with one you approved earlier. A case preserves the review so another operator can check your reasoning.
+## Follow one observation
+1 The Windows service gathers running process names and IDs, TCP endpoints, selected file fingerprints, driver registrations and available event records. Each sample carries the computer name and a UTC time.
+1 The agent compares some values with an earlier sample and others with names and addresses seen over time. It attaches findings, activity and collection problems to the observation.
+1 The installed desktop reads local evidence. Use the tabs to trace a finding to the underlying rows. Investigate runs a separate review when you need information such as startup entries or sign-ins.
+## Where your decisions matter
+A listening service might be expected after an update. A file change might be authorized. WinLock cannot read your change calendar or establish the intent of the person who signed in. Ask for the expected address, time and owner before revealing what you found.
+! This manual covers the Windows x64 OBSERVE pilot. Keep your existing endpoint protection and incident procedures in place. Local observation requires no subscription. The signed desktop checks used an administrator on Windows Server 2025.
+# Install and complete a first session
+Start in an isolated Windows x64 lab with Microsoft Edge WebView2 and an authorized administrator. Ask your administrator for the verified release and a private folder where you can store reports. Use the Administrator & Recovery Manual for publisher and package checks.
+## From download to dashboard
+1 Choose WinLock-Setup.exe for interactive installation. The ZIP also supplies the audit and test helpers. Extract it to a separate folder if you need them. Launch only a verified copy.
+1 Close any previous dashboard. Run Setup, read the Windows publisher prompt and confirm installation. Pause if the publisher differs from the approved release or Windows reports a trust problem.
+1 Accept the invitation to open WinLock. Later, open %ProgramFiles%\WinLock\dashboard.exe and review the elevation request. The installed service runs independently of this window.
+1 Confirm the title shows WinLock 0.25.0. Match the endpoint to your VM and look for OBSERVE. Allow up to 75 seconds for startup. Record the first UTC time and wait for a second observation.
+## A good first exercise
+Find the dashboard process on Processes, record its PID, then search for that number on Network. It is fine to find no connection. Write down which sample you checked. Open Investigate, run Exposure and read the source warnings without approving a baseline.
+! Closing the desktop ends the interactive review session. Save any case or report first. The installed service normally continues collecting observations.
+@1
+# Understand the three clocks
+The dashboard can refresh several times without a new sample. A periodic investigation can also finish between two service observations. Keep each timestamp beside the evidence it describes.
+=Service|The agent starts collection and uses a one-minute ticker. A sample is a point-in-time inventory with related events. Collection and storage take time.
+=Desktop|The live view requests updates about every 15 seconds. Refresh requests another read. It does not force the agent to take a sample.
+=Review|A manual mission collects its own evidence. Optional periodic Full reviews use a separate 5, 15 or 60 minute interval.
+## Worked timeline in UTC
+At 09:00:00 the service sees print-helper.exe. At 09:00:15 you click Refresh and see the same time. At 09:00:40 the program closes. A review at 09:00:48 may already show its listener gone. At 09:01 the service can record the difference between process lists.
+A program that starts and ends entirely between observations can escape both inventories. Available Security events may still show it. If that source was unavailable, describe the interval as unobserved.
+## When to question the display
+The live view marks a sample stale once its age exceeds two minutes. A collection interval over two minutes can also produce a gap warning when samples resume. The warning describes an earlier gap even if the latest sample is now current.
+! Record the full UTC date when comparing events across midnight. Convert local change records to UTC before deciding whether the times agree.
+# Read a finding from left to right
+A finding is a rule result. Expand a row and copy the rule ID, evidence, priority and proposed follow-up together. A priority helps order your work. It cannot tell you whether the activity was authorized.
+## Reproduce a search
+1 Select Findings. Clear any previous text and priority filter. Note the total and how many entries are high priority.
+1 Search a rule ID such as NET-01. The text filter checks the rule, title and evidence. A word found only in the recommended action can return no rows.
+1 Clear the query before switching questions. Use the exact port, image or PID on the relevant inventory tab. Check the sample time again before linking records.
+1 Preserve the observation while it is visible. Some rules describe a transition that disappears from the next sample even though the new state persists.
+## Choose the next question
+=High|What changed, which identity or file is involved, and is there an independent record? Preserve evidence and use your incident escalation process.
+=Medium|Does the service, driver or account change match a specific approved task on this device? Confirm scope and timing.
+=Review|Has this process name appeared in the learned inventory? Check the actual file and publisher with the owner.
+! If a filter yields zero matches, remove the filter and check source health. A missing row, a collector failure and an empty result are three different outcomes.
+# Finding reference for local changes
+Use these identifiers to explain to another operator why an item appeared. The examples are fictional. The thresholds describe WinLock 0.25.0.
+=BL-01|New process images. After at least three learned samples, an unfamiliar image name can trigger Review. The evidence lists up to eight new names. Names are compared without regard to case.
+=NET-01|Remote service listening. The agent flags a non-loopback TCP listener on local port 445 or 3389 at Medium priority. Check the exact address, PID, service purpose and allowed firewall scope.
+=FIM-01|Monitored file changed. A previously recorded file value differs in the new sample. Compare both values and the file identity before approving any maintenance explanation.
+=DRV-01|Driver registration changed. A driver entry appeared or its registration value changed relative to a prior driver inventory. Check the maintenance record and vendor.
+=DRV-02|Driver registration removed. A previously listed registration is absent from a subsequent available inventory. Confirm whether removal was authorized and expected to persist after restart.
+## Why a port can appear without NET-01
+Exposure can show a new listener on 8443 because it compares the entire visible set of listening addresses and ports with your approved reference. NET-01 specifically looks for 445 and 3389. An 8443 change belongs in the review even if the Findings count stays at zero.
+! A familiar filename can contain changed code. BL-01 learns names. It does not verify every running executable against a trusted file digest.
+# Finding reference for identity and peers
+These rules need particular sources. Check whether the relevant Windows records or indicators were available before drawing a conclusion from silence.
+=ID-01|Five or more observed 4625 failures within the preceding five minutes trigger High priority. Several accounts or sources can contribute. Group records independently before attributing a burst to one device.
+=ID-02|A recent identity event for account creation (4720) or adding a member to a local security group (4732) triggers Medium priority. Ask which account and group changed and whether the request authorized that exact membership.
+=HM-01|A non-loopback remote TCP address matches an eligible HoneyMesh indicator. Check the address, PID, image, confidence and feed origin. A shared hosting address can serve many tenants.
+=COR-01|A new process name and a peer match occurred in the same observation. Up to three new names appear as leads. Look up the matched PID before linking the events.
+## A common attribution error
+Suppose a sample shows new image editor.exe at PID 812 and a matched peer at PID 940. Processes identifies PID 940 as sync.exe. The timing supports investigating both. The TCP row points to sync.exe. Reporting that editor.exe contacted the peer would go beyond the evidence.
+! A New peer entry in Activity is informational. It can appear after the learning period without a feed match. Neither a match nor a correlation automatically creates an outbound restriction.
+# Activity and missing events
+Select Activity to see UTC, Level, Source and Event. Begin with the full list. Narrow to a time or source and only then use the level filter. An informational process entry may explain the warning beside it.
+## Inventory change or Windows event?
+A process seen in the later list but absent from the earlier one is an observed change. Its observation time may be later than its actual creation. The first inventory can report a starting count without showing when each process began.
+Windows event records have their own timestamps and depend on what Windows recorded. The agent also queries recent System records. Security-channel coverage depends on service access and audit configuration. Review the collection summary alongside the event rows.
+## Read coverage before reconstructing a timeline
+=Subscribed|The collector established a subscription. Confirm that the relevant Windows audit category is actually producing events.
+=Dropped|Some activity was lost. Record the displayed count and time. Compare with the original Windows logs if authorized.
+=Gaps|Continuity is uncertain. Identify the last reliable observation before the gap and the first one after it.
+## Example handoff
+“Between 11:04 and 11:08 UTC the collector reported a gap. At 11:08 a new process appeared. Its launch time and parent during the gap remain unconfirmed. The Windows administrator will check retained records.”
+! A later healthy subscription cannot reconstruct every missing event. Keep the original warning in your case even after service recovers.
+# Processes and parent relationships
+Select Processes. Each row shows Image, PID, Parent PID and Parent image. Windows assigns a process identifier to a running instance. Two copies of the same program can have different PIDs. A number can be reused after the original instance exits.
+## Trace the owner of a connection
+1 Copy the remote endpoint and PID from Network. Record the computer and UTC sample time before changing tabs.
+1 Search the number on Processes. Check the PID column explicitly. The search may also match a Parent PID or part of another value.
+1 Read the image name. Search its Parent PID separately and check whether the parent appears in the same observation. A dash can mean the parent is no longer in the list.
+1 Ask the administrator to compare the image path, signer and installation history with trusted records. A surviving process in Task Manager is useful corroboration only if it is the same instance.
+## Example with two similar rows
+=worker.exe|PID 421, Parent PID 300. This is the process associated with a Network row showing PID 421 in the same sample.
+=viewer.exe|PID 942, Parent PID 421. This row also matches a search for 421. It identifies a child, not the endpoint owner.
+! WinLock resolves the parent name by looking up the parent number in the available process inventory. Treat it as a lead. If timing matters, ask for independently recorded process creation events.
+# Network addresses and connection states
+Network shows TCP endpoints. Read a row across from Local to Remote, State, PID and Image. Local means the address on the monitored computer. A remote port number by itself cannot identify the application or establish who initiated the connection.
+## Decode the address first
+=127.0.0.1:8080|A loopback listener is bound to the local machine. Check which local component needs it.
+=0.0.0.0:8443|A wildcard IPv4 binding covers available IPv4 interfaces. Reachability depends on routing, firewall policy and other controls.
+=[::]:8443|An IPv6 wildcard binding. Keep the brackets and address family in your notes. Verify IPv4 and IPv6 scope separately.
+=192.0.2.7:51012|An example local endpoint. If Remote shows 198.51.100.9:443 and State is ESTABLISHED, the sample observed a connected TCP pair.
+## Distinguish a listener from a session
+A listener waits for connections. An established row describes one connection observed at that moment. Neither row describes message contents, how many bytes moved or whether a person authenticated. This view does not inventory UDP traffic.
+## When an image is missing
+The process may have exited between collections or the process source may be incomplete. Preserve the row, record the warning and compare with a second sample. Do not assign a new owner to an old row solely because the PID matches.
+! The addresses in these examples are for documentation. No external connection is needed to complete the exercise.
+@2
+# Integrity and the limits of a fingerprint
+The Integrity tab combines two kinds of records. Read Type before interpreting the last column. A file row contains a SHA-256 fingerprint or a file state. A driver row contains registration information.
+## Investigate a file change
+1 Locate the file by name. For a FIM-01 finding, copy both the old and new values with the time. Record a missing-file state literally.
+1 Run Investigate → Exposure. Compare the policy, canary and Windows hosts entries with the approved reference where available. Note any warning about a source that could not be read.
+1 Ask the file owner for a trusted prior copy and the expected digest after the change. Compare the contents privately. Avoid editing the observed file while gathering evidence.
+1 Save the result in a case. If the change is approved, record who verified it and why before considering a new reference.
+## When the alert disappears
+If a file changed from value A to B, the transition can appear once. On the next sample the comparison may be B to B. The original approved reference can still be A. Run a review and check the actual value before closing the case.
+## Driver changes
+For DRV-01 or DRV-02, ask which driver package was installed or removed and whether a restart is pending. Verify the vendor and file independently. A registered path does not authenticate the binary stored there.
+! WinLock watches selected items. An unchanged canary tells you about that one item. It cannot establish the integrity of every file on the disk.
+@3
+# Read an investigation result
+Open Investigate → Review. Select a mission, choose Run review and wait for the local operation to finish. The heading gives the mission, review time and number of changes against approved sources. The review time can use your desktop’s local time zone. Convert it before comparing it to dashboard UTC.
+## Work through the inventory
+1 Read alerts and expand Baseline changes. For each item write down the source, name, earlier value and current value. Absent on the left means the entry appeared. Absent on the right means it disappeared from the compared inventory.
+1 Select each source button. Compare the row count with what you expected to find. Read the coverage message above the rows.
+1 Enter part of a name, value or state in Search records. Matching ignores letter case. Changing sources clears the search and remote filter. If more than 500 rows match, narrow the search to see beyond the displayed set.
+## Three meanings of zero changes
+=Compared|The source had an approved reference and no compared values differed. Check whether the property you care about participates in comparison.
+=No baseline|WinLock has current rows but lacks an approved reference. Compare with trusted records before creating one.
+=Partial coverage|WinLock excluded the source from comparison. Preserve the warning and ask why the source was incomplete.
+! A saved case shows evidence from the time of capture. Run a new mission to see current conditions. A saved capture does not refresh when you open it.
+# Exposure exercise • a listener on 8443
+A developer expects a new test service to accept connections only on this computer. In a fictional review, Exposure shows an added listener at 0.0.0.0:8443 with PID 421. The deployment ticket specifies 127.0.0.1:8443. Both use the same port. The difference is the address.
+## Check the claim in order
+1 Save the review as a case before continuing. Include the recorded address and the expected loopback address. Mark external reachability as unknown.
+1 On Network, search 8443. Check the Local column and State. A row with 8443 only in Remote answers a different question.
+1 Find the PID in Processes. If the owner differs from the review, compare capture times. The program may have restarted while the listener address stayed the same.
+1 Ask the service owner to confirm the intended binding and the network administrator to check applicable firewall scope. Keep the original approved reference in place.
+## Decide when to close
+If the owner corrects the binding through normal change control, run Exposure again. Look for the intended loopback entry and confirm the wildcard entry is gone. Check IPv6 separately. Record the new review time, what changed and which access checks remain outstanding.
+! An accurate conclusion is “The application listened on a broader address than the deployment ticket allowed.” Evidence of a wildcard binding alone cannot show that an outside user connected.
+# Persistence exercise • a startup change
+Run Persistence after a maintenance window when you need to know what could start again. Confirm that Include tasks and startup registry entries is enabled under Monitoring if those sources are part of your question.
+## What the comparison measures
+=Services|Startup mode and a digest of the configured image string. A changed argument can affect the value. Replacing a binary at the same configured path can leave it unchanged.
+=Tasks|Definition fingerprints for readable task files under System32\Tasks. A definition change does not establish the time a task last executed.
+=Startup values|Machine and current operator Run and RunOnce values in the native registry view. Different administrators can see different per-user entries.
+## Work through a new task
+A vendor maintenance task appears after an update. Preserve the task name and before/after values. Ask the deployment owner which task definition the update should install. Compare its trigger, principal and action with the approved package through authorized Windows tools.
+If the change is expected, document the maintenance reference and independent check. If no owner can account for it, keep the case open and escalate before disabling or deleting anything. A new review after remediation provides a separate record of the outcome.
+! Use the same administrator identity for repeat comparisons. Explain any profile change in the case so a different user’s startup entries are not mistaken for removals.
+# Access exercise • a reported remote login
+A user reports an unexpected session at 14:10 UTC. Open Investigate → Access through the Review panel. Run the mission with sign-in history enabled. Check whether the returned time range includes 14:10 before searching for the account.
+## Read the event sequence
+=4624 and 4625|Successful and failed logons. Compare the account, source, time and logon type. A success near a failure may involve a different identity.
+=4740|Account lockout. Confirm the affected identity with the account owner through an independent channel.
+=4778 and 4779|Session reconnection and disconnection. A reconnection may continue an existing session. Disconnection alone does not establish logoff.
+## Narrow the view, then widen it
+Use Remote interactive & sessions for type 10 and session records. Clear the filter to review other logon types. A remote authentication failure may have a different type. The mission considers up to 150 recent matching events within 24 hours. A busy computer may return a much shorter interval.
+## Why two counts can disagree
+The Access alert uses the configured failure count across returned records. The dashboard ID-01 rule uses five failures in five minutes. Six failures spread across a morning could trigger an Access alert without an ID-01 burst.
+! Preserve the matching events and missing intervals. Ask the identity administrator to corroborate suspicious activity before attributing it to a person.
+@4
+# Choose the right reference
+The word baseline can mean several different things in WinLock. Choose the one that answers your question. Approving an investigation baseline cannot fix a damaged installation or grant access to the Security log.
+=Learned inventory|The service remembers previously observed process names and remote addresses. Its bounded sets hold up to 4,096 entries each. A name seen before has familiarity, not a trust decision.
+=Previous sample|Selected file and driver changes use a comparison with the preceding observation. Save the first alert before the next sample arrives.
+=Approved inventory|A Full review can become the operator’s reference for complete sources. Later missions show additions, removals and changed values. The reference survives a new dashboard session.
+=Installed release|Admin compares installed executables with the local release manifest. Publisher signatures and independent release checks cover a different question.
+## Decide whether to approve
+Ask whether the machine is known good, whether every source offered for approval has been checked, and whether the proposed change belongs in the permanent reference. If you cannot answer all three, save a case and defer approval.
+## Example after maintenance
+A new service is expected but a second listener is unexplained. A Full review offers both complete sources. Decline the prompt, investigate the listener, then run a fresh Full review. Do not assume a text search limits the scope of approval.
+! A prior baseline can survive an incomplete scan. Record which sources were excluded so a later operator knows how old the comparison might be.
+# Keep a useful case journal
+Use a case to preserve a review and the decisions made about it. The case title should identify a question another operator can answer. Avoid credentials, customer names and unnecessary identifying detail.
+## From first observation to closure
+1 Under Preserve this review, enter a case title and Operator note. Choose Create case. Open Cases and select the saved entry. Confirm the mission and time using Verify evidence.
+1 Record each follow-up as a dated observation with Add note. Distinguish what the app showed from what the owner reported. Reference an approved ticket instead of pasting personal details.
+1 For a second capture, create a new case from the follow-up review and cross-reference the two case IDs in your notes. A journal note does not replace the original captured inventory.
+1 Enter the resolution and use Close case. If new evidence arrives, enter a reason and choose Reopen case before adding notes.
+## Example entries
+=Title|Lab listener scope after maintenance
+=Opening note|14:10 UTC. Exposure shows wildcard binding on 8443. Ticket LAB-17 specifies loopback. External access unknown.
+=Closing note|14:42 UTC. Owner corrected binding. Follow-up case 12 shows loopback only. Network team confirmed expected scope.
+! Titles accept 3–100 bytes and operator notes 3–500 bytes of printable text. Multibyte characters can reach a limit early. Use a single line and remove pasted control characters.
+@5
+# Set a repeatable review schedule
+A periodic review can help you watch a maintenance window while you work at the desktop. The Windows service keeps its own cadence. Use periodic reviews only when an operator can preserve significant results before another review replaces them.
+## Configure Monitoring
+1 Select Investigate → Monitoring. Record the current settings and reason for changing them. Manual leaves additional reviews under your control.
+1 Choose Review interval. Five minutes suits a short attended exercise. Fifteen or sixty minutes reduces scan frequency during longer observation. None of these intervals guarantees capture of a short-lived change.
+1 Set Failure alert between 1 and 100. The default is five. Include sign-in history only when authorized. Decide whether tasks and startup registry entries belong in scope.
+1 Enter an Operator note and select Save monitoring settings. Check Recent changes. Run a fresh review to see how the choices affect the available sources.
+1 Close the Investigate panel and leave the elevated dashboard open. After an interval, inspect the latest review time and any count on Investigate. Preserve the result before continuing.
+## End the window
+Restore the intended settings and record the reason. Select Manual if you want to stop periodic scans. Closing the app resets the running timer. Check the saved setting next time you open it.
+! If the review time did not advance, check for an open Investigate panel, an app restart or a failed scan. Check the service sample separately before reporting a monitoring outage.
+# Use a Recovery checklist
+Open Investigate → Recovery. Choose the guide that matches your question. Each checklist contains three prompts. Checking a box records your progress only while the dialog remains open. Windows settings, accounts and network rules do not change when you tick a box.
+=Monitoring offline|Check service state, installation integrity and policy with Admin. After authorized recovery, confirm a fresh observation and the expected event coverage.
+=Unexpected startup|Preserve a Persistence capture. Have the owner compare the definition or registration with trusted records. After correction, check the same source again.
+=Unexpected sign-in|Preserve Access results, verify the account and session with the identity owner, then record the outcome and remaining evidence gaps.
+=Network recovery|Keep an independent console. Have the authorized administrator verify any outstanding response receipt and normal access. Run Exposure for updated listeners.
+## Complete the loop
+Select Prepare follow-up review. Check which mission is selected, especially if sign-ins or startup checks are disabled. Choose Run review. Compare the new capture with the question that opened the case. The button prepares a mission without collecting it.
+## What belongs in the case
+Record the original problem, owner, time of action, new observation and remaining uncertainty. If a required source remains unavailable, name the person responsible for the independent check. Record the handoff before closing the dialog.
+! A completed checklist is a reminder of work reviewed. The follow-up evidence is what allows someone else to evaluate the outcome.
+@6
+# Read the exported JSON
+Use an approved local viewer. Open a copy and leave the original unchanged. The Windows dashboard writes a JSON object containing a snapshot and the current session note. This fictional example illustrates the live format with most fields omitted.
+> {
+>   "Synthetic": false,
+>   "Snapshot": {
+>     "Latest": {
+>       "Host": "LAB-EXAMPLE",
+>       "At": "2026-12-17T14:10:00Z",
+>       "Sequence": 37
+>     }
+>   },
+>   "AnalystNote": "Training exercise LAB-17"
+> }
+## Check the envelope
+=Synthetic|Windows desktop Save requires false. A true value indicates synthetic material, as in a training fixture. The flag alone cannot prove origin.
+=Snapshot.Latest|Match Host, At and Sequence to the intended observation. Z indicates UTC. Inspect Issues before interpreting process or network rows.
+=AnalystNote|Confirm that the note belongs to this observation. It may have carried forward from an earlier refresh.
+## Share the minimum
+A dashboard export can include considerably more than the rows visible through a search. Review nested fields, addresses, paths and identifiers. Give the recipient a redacted derivative if authorized. Preserve the original under your local evidence policy.
+! Save a case separately for investigation results. Filtering the screen is not a redaction technique.
+# Local operation and HoneyMesh
+Local monitoring works without enrollment. The Exchange area can show optional membership and indicator information. A separate receiver can be configured for forwarding. Treat membership, indicator matching, forwarding and any local response decision as independent choices.
+## What changes when indicators are available?
+WinLock can compare remote TCP addresses with eligible indicators. For this release the matching logic accepts confidence from 80 through 100, a positive lifetime and an eligible address. It accepts an empty status or an active or approved status. The usable lifetime is capped at 300 seconds from issue and may be shorter.
+A match can identify a connection worth reviewing. The address may serve unrelated customers. Confirm the feed origin and observation time, then inspect the PID and image. If the feed is unavailable or expired, describe the gap instead of concluding that every peer was checked.
+## Before joining or forwarding
+1 Ask which organization owns the device, which service will receive information and who approved the transfer. Check the destination and current terms independently.
+1 Ask whether the existing installation retained an identity or forwarding configuration from a prior release. A local upgrade can preserve these settings.
+1 Keep enrollment secrets and receipts out of cases, screenshots and support messages. Use the organization’s approved credential process.
+! The signed Windows pilot tested local observation with partial coverage. It did not validate production billing or shared bans. A membership banner does not establish that sharing is active.
+# A shift handoff you can reproduce
+Use this exercise at the end of a first session. Work on an approved lab computer without changing the machine’s policy. A useful answer can include “unknown” if you name the missing source and next check.
+## Fifteen-minute practice session
+1 Record the endpoint, build, OBSERVE label, two advancing sample times and any warnings. Find a process and its parent. Check for a matching TCP row. Explain why the process might have none.
+1 Run Full review. List the sources that were compared, those with no baseline and any that were incomplete. Leave existing references untouched.
+1 Save a case with a fictional training note. Select it under Cases and use Verify evidence. Export a dashboard report to an approved folder. Compare the report time with the separate case time.
+1 Reopen the dashboard and locate the case. Review the stored capture. Check that the service continued collecting while the desktop was closed.
+## Fill in the handoff
+=Scope|Device alias ___ • date and UTC interval ___ • operator role ___ • change reference ___
+=Evidence|Sample sequences ___ • case IDs ___ • protected report location ___ • warnings and unobserved periods ___
+=Decision|Observed fact ___ • explanation still to verify ___ • responsible owner ___ • next check and due time ___
+! You have completed the exercise when another authorized operator can locate the same evidence, explain its limits and identify the next action without guessing.

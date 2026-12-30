@@ -1,0 +1,24 @@
+{
+  "ChangeSetId": "er6nmlyg7ybiaomnvox60v0aq",
+  "ChangeSetArn": "arn:aws:aws-marketplace:us-east-1:740185440674:AWSMarketplace/ChangeSet/er6nmlyg7ybiaomnvox60v0aq",
+  "ChangeSetName": "WinLock offer",
+  "Intent": "APPLY",
+  "StartTime": "2026-12-21T00:04:38Z",
+  "EndTime": "2026-12-21T00:04:50Z",
+  "Status": "SUCCEEDED",
+  "ChangeSet": [
+    {
+      "ChangeType": "CreateOffer",
+      "Entity": {
+        "Type": "Offer@1.0",
+        "Identifier": "offer-i227n257eaozm@1"
+      },
+      "Details": "{\"ProductId\":\"prod-stlodxhqf7p72\",\"Name\":\"WinLock for Windows Server 2025 - hourly\"}",
+      "DetailsDocument": {
+        "ProductId": "prod-stlodxhqf7p72",
+        "Name": "WinLock for Windows Server 2025 - hourly"
+      },
+      "ErrorDetailList": []
+    }
+  ]
+}

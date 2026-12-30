@@ -1,0 +1,17 @@
+[
+  {
+    "ChangeType": "UpdateSupportTerms",
+    "Entity": {
+      "Type": "Offer@1.0",
+      "Identifier": "offer-i227n257eaozm@2"
+    },
+    "DetailsDocument": {
+      "Terms": [
+        {
+          "Type": "SupportTerm",
+          "RefundPolicy": "For a full refund of WinLock software charges, email support@tech-academy.online within 7 days of purchase with your AWS Marketplace agreement ID. AWS infrastructure charges are excluded."
+        }
+      ]
+    }
+  }
+]

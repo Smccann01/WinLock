@@ -1,0 +1,377 @@
+{
+  "authenticode": true,
+  "binaries": {
+    "WinLock-Setup.exe": {
+      "go": "go1.26.10",
+      "modules": [
+        [
+          "github.com/Microsoft/go-winio",
+          "v0.6.2",
+          "h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY="
+        ],
+        [
+          "github.com/dustin/go-humanize",
+          "v1.0.1",
+          "h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY="
+        ],
+        [
+          "github.com/mattn/go-isatty",
+          "v0.0.20",
+          "h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY="
+        ],
+        [
+          "github.com/ncruces/go-strftime",
+          "v1.0.0",
+          "h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w="
+        ],
+        [
+          "github.com/remyoudompheng/bigfft",
+          "v0.0.0-20230129092748-24d4a6f8daec",
+          "h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE="
+        ],
+        [
+          "golang.org/x/exp",
+          "v0.0.0-20251023183803-a4bb9ffd2546",
+          "h1:mgKeJMpvi0yx/sU5GsxQ7p6s2wtOnGAHZWCHUM4KGzY="
+        ],
+        [
+          "golang.org/x/sys",
+          "v0.42.0",
+          "h1:omrd2nAlyT5ESRdCLYdm3+fMfNFE/+Rf4bDIQImRJeo="
+        ],
+        [
+          "modernc.org/libc",
+          "v1.67.6",
+          "h1:eVOQvpModVLKOdT+LvBPjdQqfrZq+pC39BygcT+E7OI="
+        ],
+        [
+          "modernc.org/mathutil",
+          "v1.7.1",
+          "h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU="
+        ],
+        [
+          "modernc.org/memory",
+          "v1.11.0",
+          "h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI="
+        ],
+        [
+          "modernc.org/sqlite",
+          "v1.46.1",
+          "h1:eFJ2ShBLIEnUWlLy12raN0Z1plqmFX9Qe3rjQTKt6sU="
+        ]
+      ],
+      "sha256": "37a9fb14d065efb4a2b0b66681632ffcd9c8313d3b3cd797d82c65a0d72faaca"
+    },
+    "agent.exe": {
+      "go": "go1.26.10",
+      "modules": [
+        [
+          "github.com/Microsoft/go-winio",
+          "v0.6.2",
+          "h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY="
+        ],
+        [
+          "github.com/dustin/go-humanize",
+          "v1.0.1",
+          "h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY="
+        ],
+        [
+          "github.com/fsnotify/fsnotify",
+          "v1.9.0",
+          "h1:2Ml+OJNzbYCTzsxtv8vKSFD9PbJjmhYF14k/jKC7S9k="
+        ],
+        [
+          "github.com/mattn/go-isatty",
+          "v0.0.20",
+          "h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY="
+        ],
+        [
+          "github.com/ncruces/go-strftime",
+          "v1.0.0",
+          "h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w="
+        ],
+        [
+          "github.com/remyoudompheng/bigfft",
+          "v0.0.0-20230129092748-24d4a6f8daec",
+          "h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE="
+        ],
+        [
+          "golang.org/x/exp",
+          "v0.0.0-20251023183803-a4bb9ffd2546",
+          "h1:mgKeJMpvi0yx/sU5GsxQ7p6s2wtOnGAHZWCHUM4KGzY="
+        ],
+        [
+          "golang.org/x/sys",
+          "v0.42.0",
+          "h1:omrd2nAlyT5ESRdCLYdm3+fMfNFE/+Rf4bDIQImRJeo="
+        ],
+        [
+          "modernc.org/libc",
+          "v1.67.6",
+          "h1:eVOQvpModVLKOdT+LvBPjdQqfrZq+pC39BygcT+E7OI="
+        ],
+        [
+          "modernc.org/mathutil",
+          "v1.7.1",
+          "h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU="
+        ],
+        [
+          "modernc.org/memory",
+          "v1.11.0",
+          "h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI="
+        ],
+        [
+          "modernc.org/sqlite",
+          "v1.46.1",
+          "h1:eFJ2ShBLIEnUWlLy12raN0Z1plqmFX9Qe3rjQTKt6sU="
+        ]
+      ],
+      "sha256": "5817fa570b7131ea194e558c72006b031c51654c349346a1a4a4deb43c708e7c"
+    },
+    "control.exe": {
+      "go": "go1.26.10",
+      "modules": [
+        [
+          "github.com/dustin/go-humanize",
+          "v1.0.1",
+          "h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY="
+        ],
+        [
+          "github.com/mattn/go-isatty",
+          "v0.0.20",
+          "h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY="
+        ],
+        [
+          "github.com/ncruces/go-strftime",
+          "v1.0.0",
+          "h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w="
+        ],
+        [
+          "github.com/remyoudompheng/bigfft",
+          "v0.0.0-20230129092748-24d4a6f8daec",
+          "h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE="
+        ],
+        [
+          "go4.org/netipx",
+          "v0.0.0-20220725152314-7e7bdc8411bf",
+          "h1:IdwJUzqoIo5lkr2EOyKoe5qipUaEjbOKKY5+fzPBZ3A="
+        ],
+        [
+          "golang.org/x/exp",
+          "v0.0.0-20251023183803-a4bb9ffd2546",
+          "h1:mgKeJMpvi0yx/sU5GsxQ7p6s2wtOnGAHZWCHUM4KGzY="
+        ],
+        [
+          "golang.org/x/sys",
+          "v0.42.0",
+          "h1:omrd2nAlyT5ESRdCLYdm3+fMfNFE/+Rf4bDIQImRJeo="
+        ],
+        [
+          "inet.af/wf",
+          "v0.0.0-20221017222439-36129f591884",
+          "h1:zg9snq3Cpy50lWuVqDYM7AIRVTtU50y5WXETMFohW/Q="
+        ],
+        [
+          "modernc.org/libc",
+          "v1.67.6",
+          "h1:eVOQvpModVLKOdT+LvBPjdQqfrZq+pC39BygcT+E7OI="
+        ],
+        [
+          "modernc.org/mathutil",
+          "v1.7.1",
+          "h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU="
+        ],
+        [
+          "modernc.org/memory",
+          "v1.11.0",
+          "h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI="
+        ],
+        [
+          "modernc.org/sqlite",
+          "v1.46.1",
+          "h1:eFJ2ShBLIEnUWlLy12raN0Z1plqmFX9Qe3rjQTKt6sU="
+        ]
+      ],
+      "sha256": "ccfc10a801170083b35e1e9ed55e218177e8eeac41c38b81c64f9eeba4118600"
+    },
+    "dashboard.exe": {
+      "go": "go1.26.10",
+      "modules": [
+        [
+          "github.com/Microsoft/go-winio",
+          "v0.6.2",
+          "h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY="
+        ],
+        [
+          "github.com/bep/debounce",
+          "v1.2.1",
+          "h1:v67fRdBA9UQu2NhLFXrSg0Brw7CexQekrBwDMM8bzeY="
+        ],
+        [
+          "github.com/dustin/go-humanize",
+          "v1.0.1",
+          "h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY="
+        ],
+        [
+          "github.com/go-ole/go-ole",
+          "v1.3.0",
+          "h1:Dt6ye7+vXGIKZ7Xtk4s6/xVdGDQynvom7xCFEdWr6uE="
+        ],
+        [
+          "github.com/google/uuid",
+          "v1.6.0",
+          "h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0="
+        ],
+        [
+          "github.com/leaanthony/go-ansi-parser",
+          "v1.6.1",
+          "h1:xd8bzARK3dErqkPFtoF9F3/HgN8UQk0ed1YDKpEz01A="
+        ],
+        [
+          "github.com/leaanthony/slicer",
+          "v1.6.0",
+          "h1:1RFP5uiPJvT93TAHi+ipd3NACobkW53yUiBqZheE/Js="
+        ],
+        [
+          "github.com/leaanthony/u",
+          "v1.1.1",
+          "h1:TUFjwDGlNX+WuwVEzDqQwC2lOv0P4uhTQw7CMFdiK7M="
+        ],
+        [
+          "github.com/mattn/go-isatty",
+          "v0.0.20",
+          "h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY="
+        ],
+        [
+          "github.com/ncruces/go-strftime",
+          "v1.0.0",
+          "h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w="
+        ],
+        [
+          "github.com/pkg/browser",
+          "v0.0.0-20240102092130-5ac0b6a4141c",
+          "h1:+mdjkGKdHQG3305AYmdv1U2eRNDiU2ErMBj1gwrq8eQ="
+        ],
+        [
+          "github.com/pkg/errors",
+          "v0.9.1",
+          "h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4="
+        ],
+        [
+          "github.com/remyoudompheng/bigfft",
+          "v0.0.0-20230129092748-24d4a6f8daec",
+          "h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE="
+        ],
+        [
+          "github.com/rivo/uniseg",
+          "v0.4.7",
+          "h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ="
+        ],
+        [
+          "github.com/samber/lo",
+          "v1.49.1",
+          "h1:4BIFyVfuQSEpluc7Fua+j1NolZHiEHEpaSEKdsH0tew="
+        ],
+        [
+          "github.com/tkrajina/go-reflector",
+          "v0.5.8",
+          "h1:yPADHrwmUbMq4RGEyaOUpz2H90sRsETNVpjzo3DLVQQ="
+        ],
+        [
+          "github.com/wailsapp/go-webview2",
+          "v1.0.22",
+          "h1:YT61F5lj+GGaat5OB96Aa3b4QA+mybD0Ggq6NZijQ58="
+        ],
+        [
+          "github.com/wailsapp/mimetype",
+          "v1.4.1",
+          "h1:pQN9ycO7uo4vsUUuPeHEYoUkLVkaRntMnHJxVwYhwHs="
+        ],
+        [
+          "github.com/wailsapp/wails/v2",
+          "v2.11.0",
+          "h1:seLacV8pqupq32IjS4Y7V8ucab0WZwtK6VvUVxSBtqQ="
+        ],
+        [
+          "go4.org/netipx",
+          "v0.0.0-20220725152314-7e7bdc8411bf",
+          "h1:IdwJUzqoIo5lkr2EOyKoe5qipUaEjbOKKY5+fzPBZ3A="
+        ],
+        [
+          "golang.org/x/exp",
+          "v0.0.0-20251023183803-a4bb9ffd2546",
+          "h1:mgKeJMpvi0yx/sU5GsxQ7p6s2wtOnGAHZWCHUM4KGzY="
+        ],
+        [
+          "golang.org/x/net",
+          "v0.46.0",
+          "h1:giFlY12I07fugqwPuWJi68oOnpfqFnJIJzaIIm2JVV4="
+        ],
+        [
+          "golang.org/x/sys",
+          "v0.42.0",
+          "h1:omrd2nAlyT5ESRdCLYdm3+fMfNFE/+Rf4bDIQImRJeo="
+        ],
+        [
+          "golang.org/x/text",
+          "v0.30.0",
+          "h1:yznKA/E9zq54KzlzBEAWn1NXSQ8DIp/NYMy88xJjl4k="
+        ],
+        [
+          "modernc.org/libc",
+          "v1.67.6",
+          "h1:eVOQvpModVLKOdT+LvBPjdQqfrZq+pC39BygcT+E7OI="
+        ],
+        [
+          "modernc.org/mathutil",
+          "v1.7.1",
+          "h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU="
+        ],
+        [
+          "modernc.org/memory",
+          "v1.11.0",
+          "h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI="
+        ],
+        [
+          "modernc.org/sqlite",
+          "v1.46.1",
+          "h1:eFJ2ShBLIEnUWlLy12raN0Z1plqmFX9Qe3rjQTKt6sU="
+        ]
+      ],
+      "sha256": "ea711e57093e221b030c8f40b07e8fa4d71e99f64680709dd46e38f79deb580c"
+    }
+  },
+  "frontend": {
+    "node_modules/@types/react": {
+      "integrity": "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==",
+      "license": "MIT",
+      "version": "19.3.4"
+    },
+    "node_modules/csstype": {
+      "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==",
+      "license": "MIT",
+      "version": "3.2.4"
+    },
+    "node_modules/lucide-react": {
+      "integrity": "sha512-/G3G0jHhAYLAvx693YoDupWHSZlheTIF66t25dnhxi8vfd2DrT6DcsuF1toZyst6iQLLGDp15Q6PKDb7tdwoyQ==",
+      "license": "ISC",
+      "version": "1.93.0"
+    },
+    "node_modules/react": {
+      "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+      "license": "MIT",
+      "version": "19.3.1"
+    },
+    "node_modules/react-dom": {
+      "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
+      "license": "MIT",
+      "version": "19.3.1"
+    },
+    "node_modules/scheduler": {
+      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
+      "license": "MIT",
+      "version": "0.28.0"
+    }
+  },
+  "version": "0.32.9"
+}

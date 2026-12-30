@@ -1,0 +1,96 @@
+<section class="wl-sheet">
+  <h2>Check the release before installation</h2>
+  <p>Restrict this OBSERVE-only pilot to an isolated Windows x64 VM with WebView2. Confirm independent console access and a tested backup. Record existing services, audit policy, open listeners and the approved maintenance window. Keep production identities and customer data out of the VM.</p>
+  <h3>Check the package in PowerShell</h3>
+  <p>Work in a private download folder outside Program Files. Use the line for each file you obtained. Compare the full values with the <a href="/winlock#verify">release record</a>. If using the ZIP, verify it before extraction and check the extracted Setup separately.</p>
+  <pre class="download-command"><code>Get-FileHash .\WinLock-Setup.exe -Algorithm SHA256
+Get-FileHash .\WinLock-windows-amd64.zip -Algorithm SHA256</code></pre>
+  <p>Verify Setup with <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature">Windows Authenticode</a>. Expect <strong>Valid</strong>, Steven McCann as signer and a timestamp certificate. Check Windows file properties for the signing time.</p>
+  <pre class="download-command"><code>Get-AuthenticodeSignature .\WinLock-Setup.exe |
+  Format-List Status,SignerCertificate,TimeStamperCertificate</code></pre>
+  <p>Stop on a mismatch, a missing timestamp, a SmartScreen block or an unavailable trust check. Check system time and certificate validation access with the administrator. Obtain a fresh copy through an approved channel. Keep security controls enabled.</p>
+  <h3>Inspect embedded files</h3>
+  <p>Only after the external checks pass, run Setup’s package check. Expect a payload verification message for <%= winlock.version %> and a zero exit code. This reads the embedded manifest and five payloads without installing.</p>
+  <pre class="download-command"><code>.\WinLock-Setup.exe verify-package
+$LASTEXITCODE</code></pre>
+  <p>Keep the <a href="<%= winlock.media %>THIRD-PARTY-NOTICES.txt">component notices</a> with the download. Review the <a href="/winlock/validation">validation limits</a> before proceeding.</p>
+</section>
+<section class="wl-sheet">
+  <h2>Install, upgrade and verify</h2>
+  <p>Use elevated 64-bit PowerShell in the verified Setup folder. Run commands individually. After each native command check <code>$LASTEXITCODE</code>. Stop on a nonzero value and preserve the error privately.</p>
+  <h3>Prepare the change</h3>
+  <p>For upgrades, save the previous verified installer and back up the VM, including restricted application state. Confirm the new numeric version is higher. Independently verify legacy binaries before adoption. A recorded legacy version of 0.0.0 cannot establish their origin.</p>
+  <p>Resolve any outstanding response receipt first. Close the dashboard and controller. Follow <a href="/winlock/quick-start">Quick Start</a> or run this installation command once.</p>
+  <pre class="download-command"><code>.\WinLock-Setup.exe install</code></pre>
+  <p>Setup stages a release, registers the local service and checks its first sample before enabling automatic startup. Allow up to 75 seconds. During an upgrade the service may stop briefly.</p>
+  <h3>Inspect the installed state</h3>
+  <pre class="download-command"><code>.\WinLock-Setup.exe verify
+Get-CimInstance Win32_Service -Filter "Name='WinLock'" |
+  Select-Object State,StartMode,StartName,PathName
+&amp; "$env:ProgramFiles\WinLock\control.exe" version
+&amp; "$env:ProgramFiles\WinLock\control.exe" audit</code></pre>
+  <p>Expect a verified release cache, service registration and installed binaries. Confirm Running, Auto, LocalService and the intended agent under Program Files. Expect <%= winlock.version %> after this installation. The history audit reads the saved journal and returns a count, time range and digest. An error or unexpected gap requires investigation.</p>
+  <p>Open the dashboard as administrator. Confirm OBSERVE, the host name, a fresh sample and a second advancing timestamp. Recheck application health and the listener baseline. A successful file check alone cannot establish system integrity.</p>
+  <p>The two PowerShell helpers are separate from the signed executables. Check the ZIP digest first and respect local script policy. For a desktop check, close the dashboard. In an unlocked interactive session, run <code>.\Test-WinLock.ps1</code> in the extracted ZIP folder as administrator. It checks the inventory, waits for a second sample and opens and closes the dashboard. A locked screen or inaccessible UI can prevent verification.</p>
+</section>
+<section class="wl-sheet">
+  <h2>Restore monitoring in Admin</h2>
+  <p>Start with <strong>Admin → Refresh status</strong>. Compare the service, OBSERVE policy, version and last rollback result with the maintenance record. Check for a fresh sample on the main dashboard.</p>
+  <%- include('figure',{screen:'admin'}) %>
+  <h3>Choose the smallest approved action</h3>
+  <ul>
+    <li><strong>Files differ.</strong> Stop changes. Preserve the discrepancy and compare against independently verified media. The installed manifest is a local reference that a privileged operator can replace.</li>
+    <li><strong>Service stopped.</strong> Check for planned work first. If authorized, enter a reason, choose Start and review the Windows prompt. Stop interrupts observation. A failed restart can leave the service down.</li>
+    <li><strong>Invalid policy.</strong> With the service stopped and a backup, use Repair policy to restore OBSERVE. Start again and confirm a new sample. This leaves Windows audit settings unchanged.</li>
+  </ul>
+  <p>Run <strong>Audit history</strong> for sequence and digest checks. Keep recent administrator actions private. Record unresolved gaps and the responsible operator.</p>
+</section>
+<section class="wl-sheet" id="auditing">
+  <h2>Optional Windows auditing</h2>
+  <p>Leave machine policy unchanged for the first observation. Inventory and the installation directory watcher work independently of the Security subscription. Short-lived processes can disappear between samples.</p>
+  <h3>Preview before changing anything</h3>
+  <p>With the service running, open elevated 64-bit PowerShell in the verified, extracted ZIP folder. If execution policy blocks the helper, consult the policy administrator. Keep the restriction in place.</p>
+  <pre class="download-command"><code>.\Set-WinLockAudit.ps1 -Action Status</code></pre>
+  <p>Record the service SID mode, channel permissions, success settings and whether a saved configuration exists. Check Group Policy ownership and the log capacity. Enabling the audit helper grants the service read access to the entire Security channel. Machine-wide success auditing can increase volume and expose sensitive activity.</p>
+  <h3>Enable only with separate approval</h3>
+  <pre class="download-command"><code>.\Set-WinLockAudit.ps1</code></pre>
+  <p>Review the proposed change. Press Enter to cancel. Type <strong>Enable</strong> only if approved. The helper saves the baseline in protected storage, changes the service SID and channel access as needed, enables three success categories and restarts WinLock. Failure auditing stays unchanged.</p>
+  <ul>
+    <li><strong>4688 and 4689</strong> record process start and exit. Open and close a benign app on the VM and correlate its name and PID.</li>
+    <li><strong>5156</strong> records permission for a connection. WinLock selects TCP protocol 6. Compare a known benign request with destination records.</li>
+  </ul>
+  <p>Allow a new sample. Check Activity for Subscribed, gaps and drops. Confirm events in Windows Event Viewer and WinLock. A subscription can be healthy while policy suppresses events.</p>
+  <h3>Restore before removal</h3>
+  <p>Keep the service running. Run the same guide again and type <strong>Restore</strong>. Compare Status with the recorded baseline after restart. The helper restores the saved channel permissions and SID state and removes success flags it added. If the backup is missing or permissions have drifted, stop and reconcile with the policy owner.</p>
+</section>
+<section class="wl-sheet" id="response">
+  <h2>Keep response off during this pilot</h2>
+  <p>OBSERVE makes no automatic restrictions. Admin can request a temporary block through the elevated local controller. Leave response unconfigured in this pilot. The receiver and Exchange have no authority to apply a local filter.</p>
+  <p>In an approved drill, the operator must protect management networks and provision a separate recovery endpoint. Preview the peer, retype it and record the recovery path. Approval expires after two minutes. Stop if you cannot test an independent way back.</p>
+  <h3>If a previous drill left a receipt</h3>
+  <p>Keep the independent console open. Identify the approved operator, original recovery endpoint and protected management paths. A restriction can affect new outbound connections from multiple applications to the selected IP. Established sessions can survive.</p>
+  <p>For an active authorized drill, select <strong>Release early</strong> in Admin or press Ctrl+C in the controller terminal. The normal timer is 60 seconds. Always check cleanup, even after a timeout. Restore the approved recovery listener if necessary. From elevated PowerShell, run the following only for a recorded response.</p>
+  <pre class="download-command"><code>&amp; "$env:ProgramFiles\WinLock\control.exe" verify-rollback</code></pre>
+  <p>The check inspects the recorded filter and sublayer and attempts a TCP connection to the original recovery endpoint. Verify the endpoint is still approved for this probe. Require successful verification and separately confirm fresh authenticated management access, an unrelated service and the previously restricted path.</p>
+  <aside class="wl-notice"><strong>Stop on failure.</strong> Preserve the receipt and response journal privately. Keep Setup on hold. Use the independent console and escalate to the Windows or network owner. Avoid deleting receipts, resetting the firewall or removing unrelated filters.</aside>
+  <h3>Manage sensitive state</h3>
+  <p>Protect the investigation database and sidecars, notes, exports, device keys, enrollment files and saved policy. Limit access to the authorized operator. Do not attach private state to support requests. Existing forwarding can survive an upgrade. Confirm the intended local-only configuration before starting a VM.</p>
+  <p>Separate receiver enrollment may send device, timing, rule, severity and health summaries. Enabling peer metadata adds remote addresses and process information. Review retention and access at both ends. Windows Exchange enrollment and live sharing remain unverified.</p>
+</section>
+<section class="wl-sheet">
+  <h2>Recover or remove the pilot</h2>
+  <p>Use the verified installer outside the installation directory in elevated PowerShell. Record the current version and keep a private backup. Close programs using WinLock files and clear any outstanding response verification through the approved procedure. Choose one operation for the observed condition.</p>
+  <h3>Interrupted transaction</h3>
+  <pre class="download-command"><code>.\WinLock-Setup.exe recover</code></pre>
+  <p>Check the pending operation first. Recovery can restore the last committed version, finish an initial install or resume a removal. Confirm the resulting service and files match that operation. Stop if the intended state is unclear.</p>
+  <h3>Failed upgrade with a trusted previous release</h3>
+  <pre class="download-command"><code>.\WinLock-Setup.exe rollback</code></pre>
+  <p>Rollback switches to the previous saved release and retains the one replaced. It leaves evidence, settings, identities and databases in place. Confirm storage compatibility. Without a trusted prior release, restore the known-good lab snapshot through the console.</p>
+  <p>After recovery or rollback, repeat the installed checks, compare the version with the intended release, verify a fresh dashboard sample and retest an approved service. If an executable is locked, close that application and verify state before retrying.</p>
+  <h3>Remove the service</h3>
+  <p>First <a href="#auditing">restore any audit settings</a> while WinLock is running. Revoke any separate device access through its issuer and preserve required evidence.</p>
+  <pre class="download-command"><code>.\WinLock-Setup.exe remove
+Get-Service -Name WinLock</code></pre>
+  <p>Require a successful removal and then an explicit service-not-found result. Confirm managed executables and rollback files are gone. Check for unexpected listeners and verify management access. Settings, credentials and evidence may remain. Dispose of them under the retention policy or retire the isolated VM.</p>
+  <p>Removal leaves any separate billing agreement intact. Confirm subscription status with its provider. Record the outcome and any unresolved gaps with a named owner.</p>
+</section>

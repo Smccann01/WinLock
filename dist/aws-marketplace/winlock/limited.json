@@ -1,0 +1,10 @@
+[
+  {
+    "ChangeType": "ReleaseProduct",
+    "Entity": {
+      "Type": "AmiProduct@1.0",
+      "Identifier": "prod-stlodxhqf7p72@5"
+    },
+    "DetailsDocument": {}
+  }
+]

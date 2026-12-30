@@ -1,0 +1,118 @@
+<section class="wl-sheet">
+  <p><strong>Built and tested for Windows Server 2025 x64. Windows 11 has not been tested.</strong></p>
+  <h2>Read the latest observation</h2>
+  <p>Follow <a href="/winlock/quick-start">Quick Start</a> in an isolated Server 2025 VM. Check the endpoint name, UTC sample time and coverage status. Keep response off. The examples in this guide use fictional data rendered in Chromium.</p>
+  <%- include('figure',{screen:'dashboard'}) %>
+  <h3>Is the sample current?</h3>
+  <p>Select <strong>Refresh</strong>. Check that the next service sample advances the timestamp. A dashboard refresh can show the same observation twice.</p>
+  <ul>
+    <li><strong>Connected</strong> indicates a recent sample. Expand Activity and check the available event sources, gaps and drops.</li>
+    <li><strong>Partial data</strong> means a collector reported a problem. Keep its warning with the finding and check the missing source independently.</li>
+    <li><strong>Stale sample</strong> or <strong>Disconnected</strong> means the display may show earlier activity. Check the service in Admin before relying on the view.</li>
+  </ul>
+</section>
+<section class="wl-sheet">
+  <h2>Trace a listener to its owner</h2>
+  <p>In this example the dashboard reports a listening service. Establish what opened the port, when it appeared and who approved the change. A listening port alone cannot establish a remote connection.</p>
+  <ol>
+    <li>In <strong>Findings</strong>, expand the row. Keep the rule ID, evidence and recommended review together. Use the priority to order your work.</li>
+    <li>In <strong>Network</strong>, search for the port. Record the bind address, state and process ID (PID). A listener on all interfaces can still be subject to firewall rules. Confirm exposure separately.</li>
+    <li>In <strong>Processes</strong>, find the same PID in the same sample. Compare image and parent with Task Manager and the expected installation. Windows can reuse a PID after exit.</li>
+    <li>In <strong>Activity</strong>, look for related events around the sample time. Review gaps and dropped records. Short connections can fall between inventory samples. Security events also depend on Windows policy and read access.</li>
+    <li>In <strong>Integrity</strong>, compare the monitored files with a known-good record. An unchanged watched file tells you nothing about files outside the monitored set.</li>
+  </ol>
+  <h3>Interpret the result</h3>
+  <p>A new listener owned by an expected service after a documented deployment has a plausible explanation. Ask the service owner to confirm the specific change. If the process, owner or timing remains unexplained, start a local review and preserve the evidence before changing anything.</p>
+  <aside class="wl-notice"><strong>Keep uncertainty visible.</strong> If the process has exited or a collector was unavailable, record which question remains open. Use independent endpoint or service records to continue.</aside>
+</section>
+<section class="wl-sheet">
+  <h2>Run an investigation</h2>
+  <p>Choose <strong>Investigate → Review</strong>, select a mission and press <strong>Run review</strong>. The review collects local evidence. You can investigate without joining an Exchange or changing firewall policy.</p>
+  <%- include('figure',{screen:'investigate'}) %>
+  <h3>Choose the question</h3>
+  <ul>
+    <li><strong>Full review</strong> checks enabled sources. Use it to capture a case or prepare an approved baseline.</li>
+    <li><strong>Exposure</strong> checks selected file hashes and TCP listeners. In the example, look up PID 421 for the new listener on port 8443.</li>
+    <li><strong>Persistence</strong> checks visible services, readable task files and machine and operator startup entries. Correlate changes with maintenance.</li>
+    <li><strong>Access</strong> checks up to 150 recent matching Security events from the past 24 hours. Busy systems can reach this limit early.</li>
+  </ul>
+</section>
+<section class="wl-sheet">
+  <h2>Compare reviews and preserve a case</h2>
+  <h3>Approve a reference point</h3>
+  <p>On a known-good VM, run a Full review and confirm the entries with an independent inventory. Enter a short reason and select <strong>Approve baseline</strong> within five minutes. Check the source list in the Windows prompt. Decline if anything remains unexplained.</p>
+  <p>Run the review again. Inspect additions, removals and changes. Partial sources retain the previous baseline. Sign-ins stay outside the baseline. The listener comparison uses address and port, so a different process can take over an unchanged listener. A service image entry hashes only the configured string. Verify executable bytes separately.</p>
+  <h3>Investigate an access alert</h3>
+  <p>Correlate logons (4624), failures (4625), lockouts (4740) and session reconnections or disconnections (4778 and 4779). Type 10 is a remote-interactive lead. Confirm resource use and authorization independently. Under <strong>Monitoring</strong>, check whether sign-ins are enabled. The default threshold is five failures among returned records.</p>
+  <h3>Keep the review</h3>
+  <ol>
+    <li>Enter a case title and an operator note. Include the investigation window and known gaps. Select <strong>Create case</strong> before a new scan replaces the current review.</li>
+    <li>Open <strong>Cases</strong>, add follow-up notes and select <strong>Verify evidence</strong>. A failed digest check requires preserving the files and investigating the inconsistency. An administrator could replace both the local data and its hash.</li>
+    <li>Close or reopen the case as the investigation changes. Under <strong>Recovery</strong>, use the checklist and prepare a follow-up review. Save results to the case. Checkmarks last only while the dialog stays open.</li>
+  </ol>
+</section>
+<section class="wl-sheet">
+  <h2>Check the service in Admin</h2>
+  <p>Select <strong>Admin → Refresh status</strong>. Confirm the correct release and policy before any change. A running service can still have incomplete evidence. Return to the dashboard to confirm a new sample.</p>
+  <h3>Choose which sources to include</h3>
+  <p>In <strong>Investigate → Monitoring</strong>, check <strong>Include sign-in history</strong> and <strong>Include tasks and startup registry entries</strong>. If you omit a source, record that choice with the review. Set the failure alert from 1 to 100. Add a reason and select <strong>Save monitoring settings</strong>. This does not change Windows auditing or the service sample schedule.</p>
+  <figure class="download-preview"><a href="/assets/winlock/guide-monitoring.png?v=0.32.9" data-title="WinLock · Monitoring" aria-label="Enlarge monitoring settings"><img loading="lazy" src="/assets/winlock/guide-monitoring.png?v=0.32.9" alt="Monitoring settings for review interval, failure threshold, sign-ins and startup checks"></a><figcaption>Investigate → Monitoring · Simulated desktop example</figcaption></figure>
+  <p><strong>Audit history</strong> checks saved sample digests and sequence continuity. Recent admin actions can include operator identifiers, reasons and targets. Keep them private. A failed release comparison requires independent verification of the installer.</p>
+  <h3>Set the review interval</h3>
+  <p>The service continues after the dashboard closes. Extra reviews default to Manual. In <strong>Investigate → Monitoring</strong>, choose 5, 15 or 60 minutes for periodic Full reviews. Leave the elevated dashboard open with Investigations closed. Reopening the app resets the timer.</p>
+  <p>Service controls, policy repair and response can change the host. Consult the <a href="/winlock/administrator-recovery">administrator guide</a> before using them.</p>
+</section>
+<section class="wl-sheet">
+  <h2>Export a report safely</h2>
+  <p>A report captures the dashboard sample. A case preserves the investigation review. Save both when you need to show the host observation and the decision you made.</p>
+  <ol>
+    <li>Check the endpoint, timestamp and collection status. Enter a fictional <strong>Session note</strong> for a lab exercise. Leave credentials and personal details out.</li>
+    <li>Select <strong>Export report</strong>. Use the Windows Save dialog to choose a restricted local folder and a new JSON filename. Cancel if the location is wrong.</li>
+    <li>WinLock refuses an existing name, even after Windows asks about replacing it. Choose a different name. On an error, check the extension, folder permissions and available space. Check dashboard health separately.</li>
+    <li>Open the saved JSON privately. Match the host, sequence and note with the intended sample. If the sample changed during review, document the difference and export again under a fresh name.</li>
+    <li>Clear the session note before the next investigation. It survives refreshes and can appear in later exports until edited or the dashboard closes.</li>
+  </ol>
+  <h3>Keep local information private</h3>
+  <p>Reports and cases may contain machine names, account details, network addresses and operator notes. Use approved storage, restrict access and record who received each copy. Redact a separate copy before sharing. Cases have no automatic expiry and can remain after removal.</p>
+  <p>WinLock can operate locally without enrollment. Optional telemetry and HoneyMesh Exchange are separate choices. Review recipients and permitted fields before enabling either. See the <a href="/winlock/validation">validation summary</a> for the scope of testing.</p>
+</section>
+
+<section class="wl-sheet" id="desktop-help-0">
+<h2>Help and keyboard navigation</h2>
+<h3>Navigate with the keyboard</h3>
+<p>Select <strong>Help</strong> or press <strong>F1</strong> from the Windows dashboard or the idle control center. The guide is packaged with WinLock. It opens over the current view, so you can look up recovery instructions without leaving a review. Escape closes the top dialog and normally returns focus to the previous control. Finish or dismiss any native Windows prompt first.</p>
+<dl><dt><strong>Tab and Shift+Tab</strong></dt><dd>Move forward and backward through controls.</dd><dt><strong>F6 in the control center</strong></dt><dd>Move between the selected section button and the content region. Use Tab to enter its controls.</dd><dt><strong>Arrow keys in the section list</strong></dt><dd>Focus the adjacent button. The visible section stays open until you activate another button.</dd><dt><strong>Home and End in the list</strong></dt><dd>Focus the first or last section.</dd><dt><strong>Enter or Space on a button</strong></dt><dd>Activate the focused control.</dd><dt><strong>Escape</strong></dt><dd>Close the current guide or idle dialog. Closing a window does not revoke a separate controller.</dd></dl>
+<p>The selected section has a pressed state. With forced colors, it is underlined and keyboard focus uses a dashed outline. Narrow windows can scroll the section list horizontally. Read text status and timestamps before acting.</p>
+</section>
+
+<section class="wl-sheet" id="desktop-help-1">
+<h2>Select the right file</h2>
+<p><strong>Help → Save redacted summary</strong> opens a native save dialog. Select a new local JSON filename. The preview uses the sample that was current when Help opened. Reopen Help after refreshing to use a later sample. If there is no fresh local sample, check service status and coverage before trying again.</p>
+<p>The file format is WinLock-counts-v1. It includes counts of processes, network rows, findings, collection issues, activity gaps and dropped events. A missing value is null. Zero means the collector supplied zero. Neither establishes complete coverage. The file contains no raw events, hostnames, addresses, paths, account names, notes, timestamps or policy settings. Review the counts and filename before sharing. A summary cannot be imported as a full investigation.</p>
+<p><strong>Export report</strong> saves the detailed snapshot and analyst note. Keep it private. Use a trusted destination and review the contents before transferring it. Both save operations refuse an existing filename. Cancel returns to the desktop without saving.</p>
+<h3>Response and recovery</h3>
+<p>Read Shadow Defense before evaluating live evidence. Review manual response and Arm once before a controlled pilot. Keep a separate administrator console available. If connectivity changes unexpectedly, follow stop and recovery. Check the matching receipt and verify traffic independently.</p>
+</section>
+
+<section class="wl-sheet" id="shadow-0">
+<h2>Shadow Defense</h2>
+<p>Use <strong>Shadow</strong> in the workspace or <strong>Admin → Shadow Defense</strong> to see when the current Shield or Scalpel policy would qualify for a manual response. The observer uses the controller’s live eligibility checks. It cannot install a filter, authorize a later action or change a policy. Other controllers and manual actions operate independently. For a clean test, keep those inactive.</p>
+<h3>Run an observation</h3>
+<ol>
+<li>Use the installed elevated dashboard in a disposable pilot VM. Confirm monitoring is running, decision recording is enabled and the saved policy matches your test program, digest and destination. Verify recovery first. If a controller is already active or uncertain, check it before starting another.</li>
+<li>Select 15, 60 or 120 minutes and choose <strong>Start shadow</strong>. Compare the displayed application, destination, scope, operator and deadline with your plan. The earlier of the requested deadline and policy expiry applies.</li>
+<li>Exercise a known benign workload and a separately identified test case. Maintain the eligible connection across two service samples. Use independent evidence to record what should happen. Protect rehearsals and imported reports do not populate this session.</li>
+<li>Read <strong>Would restrict</strong> for eligible decisions and <strong>Abstained</strong> for rejected evidence or failed prerequisites. Look at the sample numbers, process identity or error before assigning a label. Eligibility alone cannot demonstrate traffic denial. A failed prerequisite can hide useful evidence.</li>
+<li>Close and reopen the dashboard during the session. Choose <strong>Latest session</strong> to refresh. The controller runs separately. Closing a window is not a stop request. Select <strong>Stop current observer</strong> and wait for <strong>Stopped</strong>. A pending request can take an evaluation cycle. If the session ends first, check its final state and deadline.</li>
+</ol>
+<p><strong>Unconfirmed</strong> means the heartbeat is older than 15 seconds, in the future, or the deadline passed without a final record. Check the installed controller independently. <strong>Interrupted</strong> indicates an error or policy interruption. Do not infer that any other controller stopped. Desktop stop requests apply only to the current desktop observer. Console sessions started with <code>control.exe live shadow</code> use their own audit log and Ctrl+C.</p>
+</section>
+
+<section class="wl-sheet" id="shadow-1">
+<h2>Review and compare</h2>
+<p>The observer checks again roughly five seconds after each evaluation. Consecutive identical outcomes collapse into one record. A change in sample numbers or eligibility reason can create a new record. These counts describe recorded decisions, never unique attacks, elapsed coverage or individual connections.</p>
+<p>Choose <strong>Benign</strong> when the program should have remained unrestricted or <strong>Threat</strong> when your independent test evidence indicates a restriction was warranted. Leave uncertain events <strong>Unreviewed</strong>. Correct a label by changing the selection. If someone else edited it first, refresh and compare their review.</p>
+<dl><dt><strong>False positives</strong></dt><dd>Would restrict, labeled Benign divided by All Benign labels</dd><dt><strong>Misses</strong></dt><dd>Abstained, labeled Threat divided by All Threat labels</dd><dt><strong>Abstentions</strong></dt><dd>All abstentions divided by All recorded outcomes</dd><dt><strong>Reviewed</strong></dt><dd>Benign and Threat labels divided by All recorded outcomes</dd></dl>
+<p>For example, one eligible decision among ten benign outcomes yields a 10% false-positive rate. Two abstentions among five labeled threats yield a 40% miss rate. With zero threat labels, misses show <strong>Insufficient evidence</strong>. Missing events cannot be scored. Compare the log to the independent workload timeline before drawing conclusions.</p>
+<p>Results are local to the machine in <code>secrets\shadow.db</code>. The selector lists the 30 latest desktop sessions. Each page contains up to 20 outcomes and the statistics cover the entire selected session. Records persist beyond the session and may contain paths, destinations, operator identities and error details. Restrict access and follow your organization’s retention rules. Labels never train a model or grant automatic authority.</p>
+</section>

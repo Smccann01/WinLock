@@ -1,0 +1,23 @@
+{
+  "ChangeSetId": "b49etpeeeyh3hl487ck5zchgs",
+  "ChangeSetArn": "arn:aws:aws-marketplace:us-east-1:740185440674:AWSMarketplace/ChangeSet/b49etpeeeyh3hl487ck5zchgs",
+  "ChangeSetName": "WinLock product",
+  "Intent": "APPLY",
+  "StartTime": "2026-12-21T00:04:19Z",
+  "EndTime": "2026-12-21T00:04:29Z",
+  "Status": "SUCCEEDED",
+  "ChangeSet": [
+    {
+      "ChangeType": "CreateProduct",
+      "Entity": {
+        "Type": "AmiProduct@1.0",
+        "Identifier": "prod-stlodxhqf7p72@1"
+      },
+      "Details": "{\"ProductTitle\":\"WinLock for Windows Server 2025\"}",
+      "DetailsDocument": {
+        "ProductTitle": "WinLock for Windows Server 2025"
+      },
+      "ErrorDetailList": []
+    }
+  ]
+}

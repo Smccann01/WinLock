@@ -1,0 +1,396 @@
+<section class="wl-sheet wl-index" id="contents"><h2>Contents</h2>
+<ol>
+<li><a href="#admin-01">Plan the Windows pilot</a></li>
+<li><a href="#admin-02">Architecture and trust boundaries</a></li>
+<li><a href="#admin-03">Check the release before installation</a></li>
+<li><a href="#admin-04">Check the complete signing chain</a></li>
+<li><a href="#admin-05">Install, upgrade and verify</a></li>
+<li><a href="#admin-06">Understand upgrade transactions</a></li>
+<li><a href="#admin-07">Restore monitoring in Admin</a></li>
+<li><a href="#admin-08">Administrative approvals and audit trail</a></li>
+<li><a href="#admin-09">Diagnose a service interruption</a></li>
+<li><a href="#admin-10">Policy failure or release drift?</a></li>
+<li><a href="#auditing">Optional Windows auditing</a></li>
+<li><a href="#admin-12">Prove which activity sources work</a></li>
+<li><a href="#admin-13">Restore audit settings without losing context</a></li>
+<li><a href="#admin-14">Audit the sample journal</a></li>
+<li><a href="#admin-15">Govern baselines and evidence</a></li>
+<li><a href="#admin-16">Storage map and evidence handling</a></li>
+<li><a href="#admin-17">Validate an exported report</a></li>
+<li><a href="#admin-18">Separate local, receiver and Exchange data</a></li>
+<li><a href="#admin-19">Diagnose delayed delivery</a></li>
+<li><a href="#response">Keep response off during this pilot</a></li>
+<li><a href="#admin-21">Interpret a pending network response</a></li>
+<li><a href="#admin-22">Network recovery decision tree</a></li>
+<li><a href="#admin-23">Recover or remove the pilot</a></li>
+<li><a href="#admin-24">Worked recovery • power interruption</a></li>
+<li><a href="#admin-25">Removal and data disposition</a></li>
+<li><a href="#admin-26">Acceptance record for a new host</a></li>
+</ol></section>
+<section class="wl-sheet" id="admin-01">
+<h2>01 · Plan the Windows pilot</h2>
+<p>Use this manual for an authorized Windows x64 evaluation with an independent console, an administrator and a recoverable VM. The goal is to establish which evidence you can collect reliably and whether you can return the machine to its intended state.</p>
+<h3>Define acceptance before installation</h3>
+<ol><li>Name the endpoint owner, change window, expected software, known listeners and approved remote access. Record the Windows build, time zone and whether domain policy manages auditing.</li><li>Verify a working console independent of the connection being monitored. Confirm a current recovery point and who may restore it. A snapshot can contain private credentials and records. Protect it accordingly.</li><li>Decide whether observations must stay local. Inventory any earlier installation, receiver enrollment, pending response or saved audit settings. An upgrade can carry these forward.</li><li>Decide which event sources are required. Document a partial-coverage exception explicitly if you will accept one. Keep the temporary response feature outside this observation pilot.</li></ol>
+<h3>What the signed pilot demonstrated</h3>
+<p>The administrator workflow ran on Windows Server 2025 x64 with WebView2. It included an upgrade from 0.24.0 and a subsequent installation on the same VM after removal and separation of retained state. Both runs produced advancing samples. Security event coverage remained partial.</p>
+<aside class="wl-notice">Windows 11, standard-user elevation, unattended long-term stability, active response and live ban sharing require their own evidence. Use the validation summary for the tested scope.</aside>
+</section>
+<section class="wl-sheet" id="admin-02">
+<h2>02 · Architecture and trust boundaries</h2>
+<p>WinLock separates ongoing collection, the interactive desktop and operations that can change the computer. When troubleshooting, identify which component produced the last reliable result.</p>
+<dl class="wl-facts">
+<dt>Setup</dt><dd>Verifies its embedded payload, stages the release and registers or updates the Windows service. It manages the active and previous versions.</dd>
+<dt>agent.exe</dt><dd>Runs as LocalService. Collects observations and writes the local sample journal. If enrolled separately, it can also queue summaries for a receiver.</dd>
+<dt>dashboard.exe</dt><dd>Runs interactively with WebView2. Reads the service view, renders tabs and performs local investigation reviews. Its Admin functions require the installed elevated copy.</dd>
+<dt>control.exe</dt><dd>Provides local administrative checks and operations such as history audit, policy repair and verification of a recorded response. Treat its result and exit code as evidence.</dd></dl>
+<h3>Follow the data</h3>
+<p>The service writes observations under data and exposes a view through a local named pipe. Setup checks the pipe against the expected service process during activation. The desktop can show the same sample across multiple refreshes. Investigations have separate storage under releases.</p>
+<h3>Diagnose by boundary</h3>
+<p>If a service sample advances but a review fails, inspect the mission warning and operator permissions. If an export fails while live evidence remains fresh, investigate the chosen folder and filename. If the service is down, use Admin to read status before changing it.</p>
+<aside class="wl-notice">Keep the original service identity and restricted directory permissions. Elevating the service or granting broader access can conceal the cause of an error and expose the evidence store.</aside>
+</section>
+<section class="wl-sheet" id="admin-03">
+  <h2>03 · Check the release before installation</h2>
+  <p>Restrict this OBSERVE-only pilot to an isolated Windows x64 VM with WebView2. Confirm independent console access and a tested backup. Record existing services, audit policy, open listeners and the approved maintenance window. Keep production identities and customer data out of the VM.</p>
+  <h3>Check the package in PowerShell</h3>
+  <p>Work in a private download folder outside Program Files. Use the line for each file you obtained. Compare the full values with the <a href="/winlock#verify">release record</a>. If using the ZIP, verify it before extraction and check the extracted Setup separately.</p>
+  <pre class="download-command"><code>Get-FileHash .\WinLock-Setup.exe -Algorithm SHA256
+Get-FileHash .\WinLock-windows-amd64.zip -Algorithm SHA256</code></pre>
+  <p>Verify Setup with <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature">Windows Authenticode</a>. Expect <strong>Valid</strong>, Steven McCann as signer and a timestamp certificate. Check Windows file properties for the signing time.</p>
+  <pre class="download-command"><code>Get-AuthenticodeSignature .\WinLock-Setup.exe |
+  Format-List Status,SignerCertificate,TimeStamperCertificate</code></pre>
+  <p>Stop on a mismatch, a missing timestamp, a SmartScreen block or an unavailable trust check. Check system time and certificate validation access with the administrator. Obtain a fresh copy through an approved channel. Keep security controls enabled.</p>
+  <h3>Inspect embedded files</h3>
+  <p>Only after the external checks pass, run Setup’s package check. Expect a payload verification message for <%= winlock.version %> and a zero exit code. This reads the embedded manifest and five payloads without installing.</p>
+  <pre class="download-command"><code>.\WinLock-Setup.exe verify-package
+$LASTEXITCODE</code></pre>
+  <p>Keep the <a href="<%= winlock.media %>THIRD-PARTY-NOTICES.txt">component notices</a> with the download. Review the <a href="/winlock/validation">validation limits</a> before proceeding.</p>
+</section>
+<section class="wl-sheet" id="admin-04">
+<h2>04 · Check the complete signing chain</h2>
+<p>The public release contains an installer and a ZIP. The ZIP includes the installer, inventory and supporting scripts. A valid signature on Setup covers that executable. The separate PowerShell helpers depend on the authenticity of the downloaded archive.</p>
+<h3>Compare the wrappers</h3>
+<ol><li>Record the version and the independently obtained SHA-256 values for both downloads. Compare the ZIP before extraction. Extract into a new private directory without mixing earlier releases.</li><li>Compare the extracted WinLock-Setup.exe with the separately verified installer. The two copies for this release should have identical file hashes. Stop on a mismatch.</li><li>Run the package check on the verified installer. Preserve the version, result and source of your expected hashes with the maintenance ticket.</li></ol>
+<h3>Verify the installed programs</h3>
+<p>After installation, use elevated 64-bit PowerShell. Run the following read-only check. Inspect all three results, including the subject and timestamp signer.</p>
+<pre class="download-command"><code>t; $root = Join-Path $env:ProgramFiles &#x27;WinLock&#x27;
+t; foreach ($file in &#x27;agent.exe&#x27;,&#x27;dashboard.exe&#x27;,&#x27;control.exe&#x27;) {
+t;   $sig = Get-AuthenticodeSignature (Join-Path $root $file)
+t;   $file
+t;   $sig.Status
+t;   $sig.SignerCertificate.Subject
+t;   $sig.TimeStamperCertificate.Subject
+t; }</code></pre>
+<p>Expect Valid, the approved Steven McCann publisher and a timestamp signer for each executable. Investigate any missing result. Verify the installed version separately because earlier legitimate releases can have the same publisher.</p>
+<aside class="wl-notice">A digest comparison identifies bytes. A trusted signature identifies the signer of those bytes. The installed manifest provides a local drift check. Preserve all three results.</aside>
+</section>
+<section class="wl-sheet" id="admin-05">
+  <h2>05 · Install, upgrade and verify</h2>
+  <p>Use elevated 64-bit PowerShell in the verified Setup folder. Run commands individually. After each native command check <code>$LASTEXITCODE</code>. Stop on a nonzero value and preserve the error privately.</p>
+  <h3>Prepare the change</h3>
+  <p>For upgrades, save the previous verified installer and back up the VM, including restricted application state. Confirm the new numeric version is higher. Independently verify legacy binaries before adoption. A recorded legacy version of 0.0.0 cannot establish their origin.</p>
+  <p>Resolve any outstanding response receipt first. Close the dashboard and controller. Follow <a href="/winlock/quick-start">Quick Start</a> or run this installation command once.</p>
+  <pre class="download-command"><code>.\WinLock-Setup.exe install</code></pre>
+  <p>Setup stages a release, registers the local service and checks its first sample before enabling automatic startup. Allow up to 75 seconds. During an upgrade the service may stop briefly.</p>
+  <h3>Inspect the installed state</h3>
+  <pre class="download-command"><code>.\WinLock-Setup.exe verify
+Get-CimInstance Win32_Service -Filter "Name='WinLock'" |
+  Select-Object State,StartMode,StartName,PathName
+&amp; "$env:ProgramFiles\WinLock\control.exe" version
+&amp; "$env:ProgramFiles\WinLock\control.exe" audit</code></pre>
+  <p>Expect a verified release cache, service registration and installed binaries. Confirm Running, Auto, LocalService and the intended agent under Program Files. Expect <%= winlock.version %> after this installation. The history audit reads the saved journal and returns a count, time range and digest. An error or unexpected gap requires investigation.</p>
+  <p>Open the dashboard as administrator. Confirm OBSERVE, the host name, a fresh sample and a second advancing timestamp. Recheck application health and the listener baseline. A successful file check alone cannot establish system integrity.</p>
+  <p>The two PowerShell helpers are separate from the signed executables. Check the ZIP digest first and respect local script policy. For a desktop check, close the dashboard. In an unlocked interactive session, run <code>.\Test-WinLock.ps1</code> in the extracted ZIP folder as administrator. It checks the inventory, waits for a second sample and opens and closes the dashboard. A locked screen or inaccessible UI can prevent verification.</p>
+</section>
+<section class="wl-sheet" id="admin-06">
+<h2>06 · Understand upgrade transactions</h2>
+<p>Setup uses a local release cache and records the current, previous and pending release identifiers in releases\state.json. Read that file only through authorized procedures. Manually switching identifiers can make recovery disagree with the installed binaries.</p>
+<h3>Sequence of an upgrade</h3>
+<ol><li>Setup checks the staged files before interrupting the running service. It requires a strictly newer numeric version for a normal upgrade. An already installed version is not a repair target for install.</li><li>During replacement, automatic service startup is disabled. Observation can pause. Record the maintenance interval so a later gap warning has an explanation.</li><li>Setup starts the candidate as LocalService. It checks the service process against the named pipe and waits for a sample before enabling automatic startup.</li><li>If activation fails, Setup attempts to restore the previous release. Inspect the effective version, verification output and service state even when the installer reports a fallback.</li></ol>
+<h3>What stays in place</h3>
+<p>Policy, canary contents, audit records, receiver identity, membership material, feeds and local databases can survive the change. A rollback changes software, leaving data created by the newer release in place. Test compatibility on a protected copy before relying on a downgrade.</p>
+<h3>After the change</h3>
+<p>Open the installed dashboard and record two advancing UTC samples. Verify that expected partial sources remain documented and that forwarding matches the approved configuration. Run a new Full review. Explain expected release changes before replacing any baseline.</p>
+<aside class="wl-notice">A pending transaction needs recovery. A completed but unsuitable update needs a rollback decision. Establish which condition exists before issuing another command.</aside>
+</section>
+<section class="wl-sheet" id="admin-07">
+  <h2>07 · Restore monitoring in Admin</h2>
+  <p>Start with <strong>Admin → Refresh status</strong>. Compare the service, OBSERVE policy, version and last rollback result with the maintenance record. Check for a fresh sample on the main dashboard.</p>
+  <%- include('figure',{screen:'admin'}) %>
+  <h3>Choose the smallest approved action</h3>
+  <ul>
+    <li><strong>Files differ.</strong> Stop changes. Preserve the discrepancy and compare against independently verified media. The installed manifest is a local reference that a privileged operator can replace.</li>
+    <li><strong>Service stopped.</strong> Check for planned work first. If authorized, enter a reason, choose Start and review the Windows prompt. Stop interrupts observation. A failed restart can leave the service down.</li>
+    <li><strong>Invalid policy.</strong> With the service stopped and a backup, use Repair policy to restore OBSERVE. Start again and confirm a new sample. This leaves Windows audit settings unchanged.</li>
+  </ul>
+  <p>Run <strong>Audit history</strong> for sequence and digest checks. Keep recent administrator actions private. Record unresolved gaps and the responsible operator.</p>
+</section>
+<section class="wl-sheet" id="admin-08">
+<h2>08 · Administrative approvals and audit trail</h2>
+<p>Use the installed dashboard in Program Files. An elevated copy launched from a download folder does not meet the installed-path check. The service control path also checks the registered agent path, LocalService identity and own-process service type.</p>
+<h3>Approve one local operation</h3>
+<ol><li>Refresh status. Record the endpoint, selected action, current release integrity and any pending operation. Check for another operator already working on the host.</li><li>Enter a short printable reason. For changes use at least five bytes after trimming and at most 256 bytes overall. Include a ticket reference and expected outcome. Keep passwords and recovery secrets out.</li><li>Read the native confirmation. Decline if the selection, reason or target is wrong. Approval expires after two minutes. If it expires, refresh and reassess the state before requesting a new action.</li><li>After approval WinLock rechecks safeguards. Wait for the result, then verify the actual service or recovery state. Avoid concurrent actions.</li></ol>
+<h3>Read Recent admin actions</h3>
+<p>The view shows up to 24 recent records from secrets\admin.jsonl. A single operation can produce several entries. Correlate UTC, operator SID, action, target, reason and state. Requested records an attempt. Approved records the operator’s decision. Completed or failed or declined records the reported outcome.</p>
+<aside class="wl-notice">A missing final entry leaves the outcome uncertain. A log write can fail after the change. Check the machine directly before retrying. Protect these local records because privileged users can modify them.</aside>
+</section>
+<section class="wl-sheet" id="admin-09">
+<h2>09 · Diagnose a service interruption</h2>
+<p>Start with the last fresh observation and the first error. Record both in UTC. If monitoring is critical, alert the designated owner to the coverage gap before attempting restoration.</p>
+<h3>Read-only service check</h3>
+<pre class="download-command"><code>t; Get-CimInstance Win32_Service -Filter &quot;Name=&#x27;WinLock&#x27;&quot; |
+t;   Format-List State,StartMode,StartName,PathName,ProcessId</code></pre>
+<p>Compare the reported identity and path with the approved installation. If registration differs, preserve the result and stop. Ask the Windows owner to investigate before starting an unexpected service.</p>
+<dl class="wl-facts">
+<dt>Running</dt><dd>Check the last UTC sample and collector warnings. Compare time settings. A running process can fail to produce a usable sample. Check storage and Windows service events.</dd>
+<dt>Stopped</dt><dd>Confirm intentional maintenance, release integrity and policy status. If authorized, use Start and give the agent up to 75 seconds. Check a second sample.</dd>
+<dt>Transitioning</dt><dd>Wait for the outstanding operation to finish. Avoid repeated restart requests. Preserve the timeline if it does not settle.</dd>
+<dt>Absent</dt><dd>Check the intended machine and installation history. Determine whether removal or installation was interrupted before selecting a recovery operation.</dd></dl>
+<h3>Restart decision</h3>
+<p>A restart creates an observation gap and can leave the service stopped if startup fails. Record the reason, perform one approved restart and inspect status again. If it fails, collect the exact error and examine policy and release state before any further attempt.</p>
+<aside class="wl-notice">Recovery requires current samples and expected coverage. The word Running alone cannot close this ticket.</aside>
+</section>
+<section class="wl-sheet" id="admin-10">
+<h2>10 · Policy failure or release drift?</h2>
+<p>Both conditions can prevent normal operation. Repair policy has a narrow purpose. It restores the local OBSERVE configuration. It cannot repair a changed executable, missing service registration or Security log permission.</p>
+<h3>Separate the checks</h3>
+<ol><li>In Admin, record the version, installed baseline result, service state and policy status. Save discrepancies through the approved incident process.</li><li>If any executable differs, stop changes. Check the independent release record and publisher signatures. Escalate unexpected drift to the security owner. Avoid trusting a replaced manifest simply because its internal checks agree.</li><li>If the binaries are trusted and only the policy is invalid, preserve the existing policy privately. Confirm the maintenance window, stop the service if running and verify Stopped.</li><li>Use Repair policy with a reason and review the confirmation. The controller backs up an existing invalid file before replacement. Confirm the result and inspect the restored mode.</li></ol>
+<h3>Expected policy content</h3>
+<pre class="download-command"><code>t; {&quot;version&quot;:1,&quot;mode&quot;:&quot;OBSERVE&quot;}</code></pre>
+<p>Use this as a reference during verification. Keep the backup for the cause review. If repair reports a valid policy, return to the service diagnosis instead of replacing the file by hand.</p>
+<h3>Verify restoration</h3>
+<p>Start the service through Admin. Confirm OBSERVE and two advancing timestamps. Check optional audit settings separately. Run Exposure to capture the policy file result and note why its fingerprint might differ from the old reference.</p>
+<aside class="wl-notice">If the policy becomes invalid again, stop repeated repair. Identify the process or management policy rewriting it. Keep the first and subsequent observations distinct.</aside>
+</section>
+<section class="wl-sheet" id="auditing">
+  <h2>11 · Optional Windows auditing</h2>
+  <p>Leave machine policy unchanged for the first observation. Inventory and the installation directory watcher work independently of the Security subscription. Short-lived processes can disappear between samples.</p>
+  <h3>Preview before changing anything</h3>
+  <p>With the service running, open elevated 64-bit PowerShell in the verified, extracted ZIP folder. If execution policy blocks the helper, consult the policy administrator. Keep the restriction in place.</p>
+  <pre class="download-command"><code>.\Set-WinLockAudit.ps1 -Action Status</code></pre>
+  <p>Record the service SID mode, channel permissions, success settings and whether a saved configuration exists. Check Group Policy ownership and the log capacity. Enabling the audit helper grants the service read access to the entire Security channel. Machine-wide success auditing can increase volume and expose sensitive activity.</p>
+  <h3>Enable only with separate approval</h3>
+  <pre class="download-command"><code>.\Set-WinLockAudit.ps1</code></pre>
+  <p>Review the proposed change. Press Enter to cancel. Type <strong>Enable</strong> only if approved. The helper saves the baseline in protected storage, changes the service SID and channel access as needed, enables three success categories and restarts WinLock. Failure auditing stays unchanged.</p>
+  <ul>
+    <li><strong>4688 and 4689</strong> record process start and exit. Open and close a benign app on the VM and correlate its name and PID.</li>
+    <li><strong>5156</strong> records permission for a connection. WinLock selects TCP protocol 6. Compare a known benign request with destination records.</li>
+  </ul>
+  <p>Allow a new sample. Check Activity for Subscribed, gaps and drops. Confirm events in Windows Event Viewer and WinLock. A subscription can be healthy while policy suppresses events.</p>
+  <h3>Restore before removal</h3>
+  <p>Keep the service running. Run the same guide again and type <strong>Restore</strong>. Compare Status with the recorded baseline after restart. The helper restores the saved channel permissions and SID state and removes success flags it added. If the backup is missing or permissions have drifted, stop and reconcile with the policy owner.</p>
+</section>
+<section class="wl-sheet" id="admin-12">
+<h2>12 · Prove which activity sources work</h2>
+<p>A healthy subscription establishes a collection path. To qualify coverage, generate only permitted benign activity in an isolated VM and compare the original Windows records with WinLock. Keep the evidence window short and predictable.</p>
+<h3>Run a controlled observation</h3>
+<ol><li>Record the current UTC time, service state, latest sequence, subscription status and existing gap and drop counts. Check the computer’s audit policy owner before any change.</li><li>Open and close a harmless local application. Record its name and PID if available. For a connection check, use an existing approved internal test service and record its destination and time.</li><li>In Event Viewer, inspect Windows Logs → Security for the matching 4688, 4689 or 5156 events. Compare the time, process and protocol with the Activity rows. Normalize the time zone and PID representation.</li><li>Allow the next sample to arrive. Save both positive observations and misses. A short-lived process may appear in activity without appearing on Processes.</li></ol>
+<h3>Interpret a miss</h3>
+<dl class="wl-facts">
+<dt>Absent in Windows</dt><dd>Check the selected audit category, effective domain policy and retention. A missing Windows event cannot be recovered by refreshing the dashboard.</dd>
+<dt>Only in Windows</dt><dd>Check access for the service identity, subscription state, selection criteria, gap indicators and timing. A 5156 record for another protocol will not test TCP collection.</dd>
+<dt>Present in both</dt><dd>Document this source and time as observed. Repeat after policy refresh if the machine is centrally managed.</dd></dl>
+<aside class="wl-notice">The audit helper changes success auditing. It does not enable every identity event or establish complete failed-logon coverage.</aside>
+</section>
+<section class="wl-sheet" id="admin-13">
+<h2>13 · Restore audit settings without losing context</h2>
+<p>Plan restoration while the service still runs. The audit guide needs the saved state and a running installation. Removing WinLock first can leave machine-wide auditing changes behind.</p>
+<h3>Before the restoration window</h3>
+<p>Collect the original Status output and a new status reading. Compare the Security channel permissions, service SID configuration, three success categories and saved-state flag. Identify intervening policy changes made by other administrators.</p>
+<h3>Perform an approved restore</h3>
+<ol><li>Open elevated Windows PowerShell in the verified ZIP extraction directory. Confirm you are on the host where the changes were made.</li><li>Run the helper interactively. Review its description and type Restore only when the saved configuration is the correct recovery target. Expect a brief service restart.</li></ol>
+<pre class="download-command"><code>t; .\Set-WinLockAudit.ps1
+t; .\Set-WinLockAudit.ps1 -Action Status</code></pre>
+<p>Run the second command after the first finishes. Compare the resulting permissions, SID mode and success flags with the original record. An originally enabled flag should remain enabled. Confirm the expected saved-state result and a fresh service sample.</p>
+<h3>When the result looks worse</h3>
+<p>A system that previously lacked Security channel access may return to Partial data after a successful restore. Verify that the warning matches the original baseline and document the accepted limitation. Do not turn auditing back on simply to clear the warning.</p>
+<aside class="wl-notice">If another administrator changed the channel ACL or the saved state is missing, preserve the current configuration and involve the policy owner. Reconstruct the approved state before making further changes.</aside>
+</section>
+<section class="wl-sheet" id="admin-14">
+<h2>14 · Audit the sample journal</h2>
+<p>Use Admin → Audit history or run the controller from an elevated PowerShell session. The audit reads all retained samples, including those outside the dashboard’s immediate view.</p>
+<pre class="download-command"><code>t; &amp; &quot;$env:ProgramFiles\WinLock\control.exe&quot; audit
+t; $LASTEXITCODE</code></pre>
+<h3>What the controller checks</h3>
+<p>It reads records in ID order, checks adjacent identifiers for continuity and compares each stored payload with its recorded SHA-256. It decodes the sample and builds a combined digest over the ordered identifiers and digests. An empty journal cannot supply a successful evidence history.</p>
+<dl class="wl-facts">
+<dt>Count</dt><dd>Number of retained records checked. The agent prunes older records using a 1,440-ID window. At minute intervals this approximates one day of continuous collection.</dd>
+<dt>First and Last</dt><dd>Endpoints of the retained sample range. Compare with the maintenance window. Continuous IDs can span a long period with no samples while a service was stopped.</dd>
+<dt>SHA-256</dt><dd>A summary of this retained set. It normally changes when new samples arrive or old ones age out. Compare digests only for equivalent sets.</dd></dl>
+<h3>Handle a mismatch</h3>
+<p>Preserve the exact failure and affected record identifier. Stop treating the disputed range as verified. Use a consistent protected backup and compare with independently held exports. Do not edit SQLite rows or recreate digests to clear an error.</p>
+<aside class="wl-notice">A passing check establishes local consistency for the retained range. A privileged replacement of both records and hashes can evade it. Investigation evidence and the administrator journal require separate checks.</aside>
+</section>
+<section class="wl-sheet" id="admin-15">
+<h2>15 · Govern baselines and evidence</h2>
+<p>WinLock stores operator-approved investigation references separately from the installed release manifest. Assign a baseline owner and document the approved maintenance window. A short approval time limit helps prevent old reviews from becoming current references.</p>
+<h3>Approve a reference safely</h3>
+<ol><li>Run Full review on a known-good VM. Compare monitored files, TCP bindings, service startup settings, task definitions and startup entries with an independently approved inventory.</li><li>Read all source warnings. Preserve a case before approving changes. A partial source keeps its previous reference. Sign-in records remain outside baseline approval.</li><li>Enter a reason and select Approve baseline within five minutes. Confirm exactly which complete sources the Windows prompt lists. Decline if a source is unexpected. If time expires, repeat the review.</li><li>Run a new review. Confirm each expected source now has a comparison and investigate any immediate divergence. Record the operator, time, reference and exceptions.</li></ol>
+<h3>Resolve competing changes</h3>
+<p>Another operator may have changed monitoring settings or approved a different reference. A revision check protects against writing an older view over a newer one. Reload the current state and discuss the conflict. Recollect evidence before submitting again.</p>
+<h3>Check case integrity</h3>
+<p>Cases → Verify evidence compares the stored capture with its saved digest before displaying it. A mismatch requires preserving the database and sidecars and reviewing independent records. Notes and case lifecycle entries are separate from the hashed capture.</p>
+<aside class="wl-notice">Approval changes what later reviews call different. Never accept an unexplained service, task or listener to reduce the number of visible warnings.</aside>
+</section>
+<section class="wl-sheet" id="admin-16">
+<h2>16 · Storage map and evidence handling</h2>
+<p>Paths below are relative to the installed WinLock folder under Program Files. Treat the entire directory as restricted. A file can contain more detail than the corresponding dashboard view.</p>
+<dl class="wl-facts">
+<dt>data\observe.db</dt><dd>Service samples and local delivery state. Preserve associated database sidecars when present. Pending queue data can remain sensitive after forwarding is disabled.</dd>
+<dt>releases</dt><dd>Release cache and state.json track installation and recovery. The separate investigations.db holds investigation state and cases. It can survive removal.</dd>
+<dt>secrets</dt><dd>Can hold device and membership credentials, saved audit configuration, administrator records and response receipts. Do not include this directory in a support bundle.</dd>
+<dt>policy.json</dt><dd>Local monitoring configuration. The separate canary.txt provides one monitored file. Neither file serves as a complete endpoint baseline.</dd>
+<dt>response.jsonl</dt><dd>Local response record. Correlate it with the restricted last-response.json receipt and any independent management checks.</dd></dl>
+<h3>Preserve evidence consistently</h3>
+<p>Use a supported, coordinated backup or VM snapshot. A database copied during writes without its matching sidecars can omit committed work. Record the time, custody, version and storage permissions. Test restoration on an isolated copy and avoid running duplicate enrolled identities.</p>
+<h3>Apply separate retention rules</h3>
+<p>The service journal rolls over. Cases have no automatic expiry. Reports are written to locations chosen by operators. Include those external locations in the retention plan. Preserve required records before removing the application.</p>
+<aside class="wl-notice">Use an approved secure transfer process. For support, create a separate redacted summary containing the minimum diagnostic details.</aside>
+</section>
+<section class="wl-sheet" id="admin-17">
+<h2>17 · Validate an exported report</h2>
+<p>For a Windows desktop export, compare the report with the operator’s recorded endpoint, sample and note. Verify locally on a restricted workstation. These commands show a few fields without printing the full process list or network inventory.</p>
+<h3>Inspect a private copy</h3>
+<p>Open PowerShell in the controlled report folder. Substitute the actual filename. Record the hash of the preserved original before transfer and compare the received copy against it.</p>
+<pre class="download-command"><code>t; $path = &#x27;.\lab-review.json&#x27;
+t; Get-FileHash -LiteralPath $path -Algorithm SHA256
+t; $r = Get-Content -LiteralPath $path -Raw -Encoding UTF8 |
+t;   ConvertFrom-Json -ErrorAction Stop
+t; $r.Synthetic
+t; $r.Snapshot.Latest | Select-Object Host,At,Sequence
+t; $r.Snapshot.Latest.Issues</code></pre>
+<h3>Interpret the result</h3>
+<p>A successful parse establishes readable JSON. Check for the expected fields, live versus synthetic origin, time window and issue list. Inspect AnalystNote privately to catch text left over from a prior export. An ordinary file checksum cannot authenticate the author.</p>
+<h3>If the operator cannot save</h3>
+<p>Choose a writable private local folder. UNC paths are rejected. Use a new .json name. Native Save refuses overwrites, synthetic reports, missing host or time and payloads over 32 MiB. Close any other Save dialog. If validation fails, keep the original error and check the observation before retrying.</p>
+<aside class="wl-notice">If the sample changed, keep the first file and record a second export under a new name. A later screenshot or case can reflect a different collection time.</aside>
+</section>
+<section class="wl-sheet" id="admin-18">
+<h2>18 · Separate local, receiver and Exchange data</h2>
+<p>An endpoint can collect locally, send selected summaries to an optional receiver, or compare peers with eligible indicators. Record the state of each feature separately. Do not infer membership from the presence of a dashboard panel.</p>
+<h3>Local observation</h3>
+<p>The agent stores more detail locally than a receiver summary contains. For a local-only pilot, check for retained configuration from earlier tests, confirm the displayed delivery state and review any unexpected destination with the network owner.</p>
+<h3>Receiver enrollment</h3>
+<p>The optional receiver uses a separate device identity. A summary can contain device, sequence, timing, findings and health information. Optional peer metadata increases sensitivity by adding addresses and process information. Enrollment and credential rotation require an approved private transfer process. The agent loads its identity at startup.</p>
+<h3>Exchange matching</h3>
+<p>A hosted configuration under secrets and an offline exchange.json in the installation root serve different roles. Never substitute credential material for a feed. For an offline snapshot the agent uses the file modification time as its issue time. Recopying an old file can distort that reference. Preserve the original provenance and timestamp.</p>
+<h3>Review a reported match</h3>
+<p>Record feed source, observation time, remote address and PID. Compare the owning process with expected use. Check whether the address serves shared infrastructure. Match confidence describes an indicator. It cannot identify the individual using a connection.</p>
+<aside class="wl-notice">Local monitoring remains free. Treat any subscription, data sharing and account cancellation as separate administrative decisions. The receiver and Exchange cannot authorize a local restriction.</aside>
+</section>
+<section class="wl-sheet" id="admin-19">
+<h2>19 · Diagnose delayed delivery</h2>
+<p>Use this section only when forwarding was deliberately configured. A quiet receiver is expected for a local-only endpoint. Establish whether new local observations exist before troubleshooting the delivery path.</p>
+<h3>Follow a sequence through the system</h3>
+<ol><li>Record the latest local sequence and UTC time. Compare observation time with receipt time on the receiver. A recent receipt can describe a much older observation.</li><li>Check device identity, enrollment status, certificate validity, destination and network availability through approved tools. Never paste a private key or invitation into a ticket.</li><li>Inspect delivery issues and pending counts. A receiver can show only the last state reported by an offline device. Corroborate locally before estimating backlog.</li><li>After repair, confirm two advancing sequences at both ends. Identify evicted ranges and truncation flags. Record which evidence exists only on the device.</li></ol>
+<h3>Understand the limits</h3>
+<dl class="wl-facts">
+<dt>Retry</dt><dd>The sender retries independently. The receiver deduplicates by device and sequence. A conflicting payload for the same sequence is rejected.</dd>
+<dt>Outbox</dt><dd>Pending payloads can age out at 24 hours or be evicted at 128 MiB. The 80% warning concerns payload bytes. Database and index overhead consume additional disk space.</dd>
+<dt>Summary</dt><dd>A summary can carry up to 64 findings and 96 peers. Excess entries can produce a truncation flag. Batches are limited to 100 summaries and 256 KiB.</dd></dl>
+<aside class="wl-notice">Revocation stops receiver acceptance. It does not erase earlier records or stop local collection. Coordinate device retirement and local identity handling with the receiver owner.</aside>
+</section>
+<section class="wl-sheet" id="response">
+  <h2>20 · Keep response off during this pilot</h2>
+  <p>OBSERVE makes no automatic restrictions. Admin can request a temporary block through the elevated local controller. Leave response unconfigured in this pilot. The receiver and Exchange have no authority to apply a local filter.</p>
+  <p>In an approved drill, the operator must protect management networks and provision a separate recovery endpoint. Preview the peer, retype it and record the recovery path. Approval expires after two minutes. Stop if you cannot test an independent way back.</p>
+  <h3>If a previous drill left a receipt</h3>
+  <p>Keep the independent console open. Identify the approved operator, original recovery endpoint and protected management paths. A restriction can affect new outbound connections from multiple applications to the selected IP. Established sessions can survive.</p>
+  <p>For an active authorized drill, select <strong>Release early</strong> in Admin or press Ctrl+C in the controller terminal. The normal timer is 60 seconds. Always check cleanup, even after a timeout. Restore the approved recovery listener if necessary. From elevated PowerShell, run the following only for a recorded response.</p>
+  <pre class="download-command"><code>&amp; "$env:ProgramFiles\WinLock\control.exe" verify-rollback</code></pre>
+  <p>The check inspects the recorded filter and sublayer and attempts a TCP connection to the original recovery endpoint. Verify the endpoint is still approved for this probe. Require successful verification and separately confirm fresh authenticated management access, an unrelated service and the previously restricted path.</p>
+  <aside class="wl-notice"><strong>Stop on failure.</strong> Preserve the receipt and response journal privately. Keep Setup on hold. Use the independent console and escalate to the Windows or network owner. Avoid deleting receipts, resetting the firewall or removing unrelated filters.</aside>
+  <h3>Manage sensitive state</h3>
+  <p>Protect the investigation database and sidecars, notes, exports, device keys, enrollment files and saved policy. Limit access to the authorized operator. Do not attach private state to support requests. Existing forwarding can survive an upgrade. Confirm the intended local-only configuration before starting a VM.</p>
+  <p>Separate receiver enrollment may send device, timing, rule, severity and health summaries. Enabling peer metadata adds remote addresses and process information. Review retention and access at both ends. Windows Exchange enrollment and live sharing remain unverified.</p>
+</section>
+<section class="wl-sheet" id="admin-21">
+<h2>21 · Interpret a pending network response</h2>
+<p>This section explains an existing action during recovery. Leave active filtering unconfigured for the OBSERVE evaluation. If a previous authorized drill left a receipt, use a console independent of the affected network path.</p>
+<h3>What the controller attempted</h3>
+<p>A temporary Windows Filtering Platform filter targets new outbound connections to one address across applications. An earlier TCP session may remain usable. A shared address can affect unrelated applications. The normal duration is 60 seconds, measured by the controller.</p>
+<h3>Why verification can be pending</h3>
+<p>The controller probes the configured recovery endpoint before installation, immediately afterward, periodically during the action and after cleanup. A failed in-session probe starts cleanup early. A suspended process or stalled call can delay the timer. A reboot or forced exit can leave an incomplete final record.</p>
+<h3>What successful cleanup means</h3>
+<p>The controller removes its filter and sublayer and closes the dynamic session. Verification checks the recorded identifiers through a separate engine session and tests TCP reachability to the approved recovery endpoint. Compare the result with the operator’s original receipt.</p>
+<dl class="wl-facts">
+<dt>Objects absent</dt><dd>WinLock found no recorded filter or sublayer for this operation. Other network controls can still affect traffic.</dd>
+<dt>Probe succeeds</dt><dd>A TCP connection was possible. An authenticated management session requires a separate check.</dd></dl>
+<aside class="wl-notice">The elapsed minute, a closed window and an existing remote session are insufficient recovery evidence. Keep the console until fresh access and unrelated traffic are confirmed.</aside>
+</section>
+<section class="wl-sheet" id="admin-22">
+<h2>22 · Network recovery decision tree</h2>
+<p>Use these decisions if a previous network exercise was interrupted. Keep the operator who controls the independent console involved until normal access has been verified. Stop unrelated software changes during recovery.</p>
+<h3>Establish the last known action</h3>
+<p>Read the restricted receipt and response journal. Confirm the original target, recovery endpoint, responsible operator and time against the authorized drill record. If the endpoint is unknown or no longer approved, escalate before any automated probe.</p>
+<dl class="wl-facts">
+<dt>Still active</dt><dd>Use Release early in the original Admin session if available. Wait for the outcome and run Verify rollback. Keep the receipt even if the interface closes.</dd>
+<dt>Probe failed</dt><dd>Have the recovery-service owner verify the original listener and route through the independent console. Retry verification only after restoring the approved endpoint.</dd>
+<dt>Filter unresolved</dt><dd>Preserve the identifiers and controller error. Keep installation and additional response on hold. Escalate to the Windows networking owner.</dd>
+<dt>Checks passed</dt><dd>Test a fresh authenticated management session, a new connection to the previously affected lab destination and an unrelated service. Compare each result with its pre-drill baseline.</dd></dl>
+<h3>Document the outcome</h3>
+<p>Record verification time, whether the recorded objects were absent, recovery reachability, authenticated access and all independent application checks. Where one check remains unknown, identify its owner and next test.</p>
+<aside class="wl-notice">Do not delete a pending receipt, reset the entire firewall or remove unrelated rules. A failed verification is an unresolved recovery condition even if another application works.</aside>
+</section>
+<section class="wl-sheet" id="admin-23">
+  <h2>23 · Recover or remove the pilot</h2>
+  <p>Use the verified installer outside the installation directory in elevated PowerShell. Record the current version and keep a private backup. Close programs using WinLock files and clear any outstanding response verification through the approved procedure. Choose one operation for the observed condition.</p>
+  <h3>Interrupted transaction</h3>
+  <pre class="download-command"><code>.\WinLock-Setup.exe recover</code></pre>
+  <p>Check the pending operation first. Recovery can restore the last committed version, finish an initial install or resume a removal. Confirm the resulting service and files match that operation. Stop if the intended state is unclear.</p>
+  <h3>Failed upgrade with a trusted previous release</h3>
+  <pre class="download-command"><code>.\WinLock-Setup.exe rollback</code></pre>
+  <p>Rollback switches to the previous saved release and retains the one replaced. It leaves evidence, settings, identities and databases in place. Confirm storage compatibility. Without a trusted prior release, restore the known-good lab snapshot through the console.</p>
+  <p>After recovery or rollback, repeat the installed checks, compare the version with the intended release, verify a fresh dashboard sample and retest an approved service. If an executable is locked, close that application and verify state before retrying.</p>
+  <h3>Remove the service</h3>
+  <p>First <a href="#auditing">restore any audit settings</a> while WinLock is running. Revoke any separate device access through its issuer and preserve required evidence.</p>
+  <pre class="download-command"><code>.\WinLock-Setup.exe remove
+Get-Service -Name WinLock</code></pre>
+  <p>Require a successful removal and then an explicit service-not-found result. Confirm managed executables and rollback files are gone. Check for unexpected listeners and verify management access. Settings, credentials and evidence may remain. Dispose of them under the retention policy or retire the isolated VM.</p>
+  <p>Removal leaves any separate billing agreement intact. Confirm subscription status with its provider. Record the outcome and any unresolved gaps with a named owner.</p>
+</section>
+<section class="wl-sheet" id="admin-24">
+<h2>24 · Worked recovery • power interruption</h2>
+<p>Consider an authorized upgrade interrupted by a VM shutdown. After startup, the dashboard is unavailable. The operator knows the previous version but cannot tell whether activation finished. Use the transaction record and installation checks to guide the next step.</p>
+<h3>Reconstruct the intended operation</h3>
+<ol><li>Preserve the maintenance ticket, the last successful sample, Setup output and protected VM state. Confirm whether the interrupted operation was a first install, upgrade or removal.</li><li>Confirm the correct verified installer is available outside the install directory. Close processes holding the managed executables. Check for any outstanding response verification.</li><li>Inspect the recorded release state without editing it. If Setup identifies an interrupted transaction, use recover from the verified media. Record the exit code immediately.</li></ol>
+<h3>Evaluate the resulting state</h3>
+<dl class="wl-facts">
+<dt>First installation</dt><dd>Recovery may complete the installation. Verify package and service identity, installed version, default policy and advancing timestamps.</dd>
+<dt>Upgrade</dt><dd>Recovery may restore the last committed release. Compare the resulting version with the change record before planning a fresh upgrade.</dd>
+<dt>Removal</dt><dd>Recovery can resume deletion. Confirm intended absence of the service and managed binaries. Protect retained evidence and credentials.</dd></dl>
+<h3>If recovery cannot finish</h3>
+<p>Stop repeated commands. Preserve the exact error, pending state and locked-file information. Consult the release owner about the supported recovery point. A VM restore may lose later observations and duplicate device identity. Consider those risks before reverting.</p>
+<aside class="wl-notice">Never interpret a running service alone as proof that the intended version committed. Check installed files, version and evidence independently.</aside>
+</section>
+<section class="wl-sheet" id="admin-25">
+<h2>25 · Removal and data disposition</h2>
+<p>Uninstalling the service and retiring the endpoint are separate tasks. An approved retirement closes active access paths, restores any machine policy you changed and accounts for retained records.</p>
+<h3>Before removal</h3>
+<ol><li>Name the data owner and retention deadline. Preserve required reports, case evidence and action records. Confirm that retained copies can be read under restricted access.</li><li>Resolve pending response verification. Restore approved audit settings while WinLock is still running. Compare the result against the pre-installation record.</li><li>Arrange revocation with any receiver or membership provider. Confirm whether old credentials remain valid elsewhere. Handle subscription cancellation through the provider separately.</li><li>Close the dashboard and controller. Use the verified Setup removal procedure and record its result.</li></ol>
+<h3>After removal</h3>
+<p>Confirm the service is absent and the managed binaries are gone. Compare listeners and management access with their expected state. Review remaining Program Files data, exports in operator-selected folders, ZIP extraction directories, snapshots and any receiver history.</p>
+<h3>Example disposition record</h3>
+<dl class="wl-facts">
+<dt>Retained</dt><dd>Case 12 and report 37 transferred to the restricted incident store. Evidence owner confirmed receipt and hash.</dd>
+<dt>Restored</dt><dd>Audit settings matched the pre-pilot record. Service absent. Independent management access confirmed.</dd>
+<dt>Pending</dt><dd>Receiver owner to confirm revocation and retention end date. No further VM use until identity disposition is resolved.</dd></dl>
+<aside class="wl-notice">Removal can leave settings, evidence and credentials behind. Avoid broad deletion commands. Dispose of each class of data under the applicable retention and legal-hold rules.</aside>
+</section>
+<section class="wl-sheet" id="admin-26">
+<h2>26 · Acceptance record for a new host</h2>
+<p>Complete this checklist for each host and version. Record Pass, Fail or Untested alongside the evidence reference. Document any explicitly accepted limitation. A previous pilot result cannot stand in for this host’s checks.</p>
+<h3>Verify before the desktop test</h3>
+<p>Record the verified installer and archive hashes, certificate subject, timestamp, Windows build, WebView2 version and administrator role. Confirm the release cache, agent registration, LocalService identity and installed version. Preserve the pre-test audit configuration.</p>
+<h3>Interactive smoke test</h3>
+<p>On an isolated unlocked VM, close the dashboard. In an elevated 64-bit Windows PowerShell window in the verified ZIP extraction directory, run the packaged test.</p>
+<pre class="download-command"><code>t; .\Test-WinLock.ps1</code></pre>
+<p>Keep the desktop interactive. The test checks the package and service, waits for observations, opens the dashboard and exercises inventory tabs, Admin and investigation panels. Inspect the actual output. An unavailable accessibility control can interrupt the check. Record manual verification separately.</p>
+<h3>Independent acceptance checks</h3>
+<dl class="wl-facts">
+<dt>Desktop</dt><dd>Two increasing samples ___ • correct host ___ • expected coverage ___ • source warnings explained ___</dd>
+<dt>Evidence</dt><dd>Case saved and verified ___ • native Save and Cancel ___ • existing filename refused ___ • report content checked ___</dd>
+<dt>Recovery</dt><dd>Backup readable ___ • audit restoration checked if applicable ___ • service and application health ___ • independent access ___</dd></dl>
+<aside class="wl-notice">Record unresolved findings, responsible owner and due date. Keep untested response, Windows versions and privilege paths outside the acceptance statement.</aside>
+</section>

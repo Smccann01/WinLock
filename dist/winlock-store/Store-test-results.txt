@@ -1,0 +1,37 @@
+WinLock Control Center | 1.32.9.0 | December 19, 2026
+Private engineering validation on AWS Windows Server 2025 Datacenter x64
+PASS Go tests and Windows vet on desktop and Store targets
+PASS TypeScript, Windows build, manifest checks and 13 MSIX archive entries
+PASS test-signed MSIX installation, elevated dashboard, consent, LocalService, file hashes and protected storage
+PASS Shield release, timed Scalpel expiry, Shadow Defense, Arm once with existing and future evidence, decline and cancellation
+PASS 121 checks over 7201.49 seconds, five audits, no reported issues, gaps or drops
+PASS restored audit settings, reboot, consent, data continuity, rollback verification and uninstall with machine data retained
+PASS Test-WinLockStore.ps1 -Server2025 and -Server2025 -AfterRemoval
+PENDING Windows 11, Store acquisition, elevation under a standard user, billing and Microsoft certification
+See Server-2025-validation.md for setup, limitations, failures and fixes.
+The following UI suites and kit screenshots use simulated data.
+
+Suite admin
+Admin fixture passed service recovery, rejection, preview, confirmation and release
+Suite desktop
+Desktop fixture passed startup, navigation, warning states and recovery
+Suite center
+Keyboard navigation, focus return, guide reflow, forced colors and summary allowlist passed
+Control Center navigation, identity, authority, cooldown, recovery, stale and offline states passed
+Suite response
+Incident preview, mismatch, expiry, discard, refusal, changed evidence, approval, early release and verified receipt passed
+Suite arm
+Arm once fixture passed pilot gating, expiry, decline, confirmation, reopen, cancellation, cooldown and receipt matching
+Suite shadow
+Shadow fixture passed start, reopen, label, ratios, stop acknowledgement and expiry
+Suite policy
+Policy editor preview, limits, scopes, cancellation, stale settings, recovery refusal, save and layouts passed
+Suite inbox
+Decision settings, permissions, replay, preview, confirmation and layouts passed
+Live fixture passed preview, cancellation, approval binding and pause
+Protect queue, reason, preview, cancellation, simulation receipt and layouts passed
+Incident inbox passed empty, partial, import, triage, stale, filters, timeline and layout checks
+Suite watch
+Investigations fixture passed reviews, coverage, RDP filtering, approval refusal, cases, recovery and monitoring
+Suite manage
+Admin inventory, search, protected targets, previews, declined drift, alert rules and layouts passed

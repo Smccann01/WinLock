@@ -1,0 +1,19 @@
+{
+  "name": "winlock",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && esbuild main.tsx --bundle --minify --outfile=../cmd/dashboard/dist/app.js"
+  },
+  "dependencies": {
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2"
+  }
+}

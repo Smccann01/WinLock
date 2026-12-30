@@ -1,0 +1,154 @@
+{
+  "PlatformDetails": "Windows",
+  "UsageOperation": "RunInstances:0002",
+  "BlockDeviceMappings": [
+    {
+      "Ebs": {
+        "DeleteOnTermination": true,
+        "Iops": 3000,
+        "SnapshotId": "snap-08e7ad717085b6ae7",
+        "VolumeSize": 40,
+        "VolumeType": "gp3",
+        "Throughput": 125,
+        "Encrypted": false
+      },
+      "DeviceName": "/dev/sda1"
+    },
+    {
+      "DeviceName": "xvdca",
+      "VirtualName": "ephemeral0"
+    },
+    {
+      "DeviceName": "xvdcb",
+      "VirtualName": "ephemeral1"
+    },
+    {
+      "DeviceName": "xvdcc",
+      "VirtualName": "ephemeral2"
+    },
+    {
+      "DeviceName": "xvdcd",
+      "VirtualName": "ephemeral3"
+    },
+    {
+      "DeviceName": "xvdce",
+      "VirtualName": "ephemeral4"
+    },
+    {
+      "DeviceName": "xvdcf",
+      "VirtualName": "ephemeral5"
+    },
+    {
+      "DeviceName": "xvdcg",
+      "VirtualName": "ephemeral6"
+    },
+    {
+      "DeviceName": "xvdch",
+      "VirtualName": "ephemeral7"
+    },
+    {
+      "DeviceName": "xvdci",
+      "VirtualName": "ephemeral8"
+    },
+    {
+      "DeviceName": "xvdcj",
+      "VirtualName": "ephemeral9"
+    },
+    {
+      "DeviceName": "xvdck",
+      "VirtualName": "ephemeral10"
+    },
+    {
+      "DeviceName": "xvdcl",
+      "VirtualName": "ephemeral11"
+    },
+    {
+      "DeviceName": "xvdcm",
+      "VirtualName": "ephemeral12"
+    },
+    {
+      "DeviceName": "xvdcn",
+      "VirtualName": "ephemeral13"
+    },
+    {
+      "DeviceName": "xvdco",
+      "VirtualName": "ephemeral14"
+    },
+    {
+      "DeviceName": "xvdcp",
+      "VirtualName": "ephemeral15"
+    },
+    {
+      "DeviceName": "xvdcq",
+      "VirtualName": "ephemeral16"
+    },
+    {
+      "DeviceName": "xvdcr",
+      "VirtualName": "ephemeral17"
+    },
+    {
+      "DeviceName": "xvdcs",
+      "VirtualName": "ephemeral18"
+    },
+    {
+      "DeviceName": "xvdct",
+      "VirtualName": "ephemeral19"
+    },
+    {
+      "DeviceName": "xvdcu",
+      "VirtualName": "ephemeral20"
+    },
+    {
+      "DeviceName": "xvdcv",
+      "VirtualName": "ephemeral21"
+    },
+    {
+      "DeviceName": "xvdcw",
+      "VirtualName": "ephemeral22"
+    },
+    {
+      "DeviceName": "xvdcx",
+      "VirtualName": "ephemeral23"
+    },
+    {
+      "DeviceName": "xvdcy",
+      "VirtualName": "ephemeral24"
+    },
+    {
+      "DeviceName": "xvdcz",
+      "VirtualName": "ephemeral25"
+    }
+  ],
+  "EnaSupport": true,
+  "Hypervisor": "xen",
+  "Name": "WinLock-2025-0.32.9-i-04750dfced9d0e9cb",
+  "RootDeviceName": "/dev/sda1",
+  "RootDeviceType": "ebs",
+  "Tags": [
+    {
+      "Key": "Project",
+      "Value": "WinLockAMI"
+    },
+    {
+      "Key": "Source",
+      "Value": "i-04750dfced9d0e9cb"
+    }
+  ],
+  "VirtualizationType": "hvm",
+  "BootMode": "uefi",
+  "ImdsSupport": "v2.0",
+  "SourceInstanceId": "i-04750dfced9d0e9cb",
+  "DeregistrationProtection": "disabled",
+  "SourceImageId": "ami-0800008c5fef0f4e7",
+  "SourceImageRegion": "us-east-1",
+  "FreeTierEligible": true,
+  "ImageId": "ami-0c6e05de93565292a",
+  "ImageLocation": "740185440674/WinLock-2025-0.32.9-i-04750dfced9d0e9cb",
+  "State": "available",
+  "OwnerId": "740185440674",
+  "CreationDate": "2026-12-21T00:17:37.000Z",
+  "Public": false,
+  "Architecture": "x86_64",
+  "ImageType": "machine",
+  "Platform": "windows"
+}

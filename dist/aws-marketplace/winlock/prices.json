@@ -1,0 +1,112 @@
+[
+  {
+    "ChangeType": "AddDimensions",
+    "Entity": {
+      "Type": "AmiProduct@1.0",
+      "Identifier": "prod-stlodxhqf7p72@3"
+    },
+    "DetailsDocument": [
+      {
+        "Key": "t3.medium",
+        "Name": "t3.medium",
+        "Description": "t3.medium",
+        "Types": [
+          "Metered"
+        ],
+        "Unit": "Hrs"
+      },
+      {
+        "Key": "t3.large",
+        "Name": "t3.large",
+        "Description": "t3.large",
+        "Types": [
+          "Metered"
+        ],
+        "Unit": "Hrs"
+      },
+      {
+        "Key": "t3.xlarge",
+        "Name": "t3.xlarge",
+        "Description": "t3.xlarge",
+        "Types": [
+          "Metered"
+        ],
+        "Unit": "Hrs"
+      },
+      {
+        "Key": "t3.2xlarge",
+        "Name": "t3.2xlarge",
+        "Description": "t3.2xlarge",
+        "Types": [
+          "Metered"
+        ],
+        "Unit": "Hrs"
+      }
+    ]
+  },
+  {
+    "ChangeType": "UpdatePricingTerms",
+    "Entity": {
+      "Type": "Offer@1.0",
+      "Identifier": "offer-i227n257eaozm@4"
+    },
+    "DetailsDocument": {
+      "PricingModel": "Usage",
+      "Terms": [
+        {
+          "Type": "UsageBasedPricingTerm",
+          "CurrencyCode": "USD",
+          "RateCards": [
+            {
+              "RateCard": [
+                {
+                  "DimensionKey": "t3.medium",
+                  "Price": "0.008"
+                },
+                {
+                  "DimensionKey": "t3.large",
+                  "Price": "0.015"
+                },
+                {
+                  "DimensionKey": "t3.xlarge",
+                  "Price": "0.020"
+                },
+                {
+                  "DimensionKey": "t3.2xlarge",
+                  "Price": "0.025"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ChangeType": "AddInstanceTypes",
+    "Entity": {
+      "Type": "AmiProduct@1.0",
+      "Identifier": "prod-stlodxhqf7p72@3"
+    },
+    "DetailsDocument": {
+      "InstanceTypes": [
+        "t3.medium",
+        "t3.large",
+        "t3.xlarge",
+        "t3.2xlarge"
+      ]
+    }
+  },
+  {
+    "ChangeType": "AddRegions",
+    "Entity": {
+      "Type": "AmiProduct@1.0",
+      "Identifier": "prod-stlodxhqf7p72@3"
+    },
+    "DetailsDocument": {
+      "Regions": [
+        "us-east-1"
+      ]
+    }
+  }
+]

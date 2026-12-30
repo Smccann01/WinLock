@@ -1,0 +1,11 @@
+{
+  "Files": {
+    "agent.exe": "5817fa570b7131ea194e558c72006b031c51654c349346a1a4a4deb43c708e7c",
+    "canary.txt": "3c47eed84821e1e06eeec7ac3479998a7b4be9fa61d0ad6095e1cfe53cc0e891",
+    "control.exe": "ccfc10a801170083b35e1e9ed55e218177e8eeac41c38b81c64f9eeba4118600",
+    "dashboard.exe": "ea711e57093e221b030c8f40b07e8fa4d71e99f64680709dd46e38f79deb580c",
+    "policy.json": "790e369a80c47aa5cb5615b5547db8140a912a98d21260121419ce084ea54260"
+  },
+  "Schema": 1,
+  "Version": "0.32.9"
+}

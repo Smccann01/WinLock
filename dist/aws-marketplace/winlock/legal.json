@@ -1,0 +1,22 @@
+[
+  {
+    "ChangeType": "UpdateLegalTerms",
+    "Entity": {
+      "Type": "Offer@1.0",
+      "Identifier": "offer-i227n257eaozm@1"
+    },
+    "DetailsDocument": {
+      "Terms": [
+        {
+          "Type": "LegalTerm",
+          "Documents": [
+            {
+              "Type": "StandardEula",
+              "Version": "2022-07-14"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

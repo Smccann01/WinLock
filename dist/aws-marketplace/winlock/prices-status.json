@@ -1,0 +1,129 @@
+{
+  "ChangeSetId": "7lg6de0xx9t4uvv5sft1l7278",
+  "ChangeSetArn": "arn:aws:aws-marketplace:us-east-1:740185440674:AWSMarketplace/ChangeSet/7lg6de0xx9t4uvv5sft1l7278",
+  "ChangeSetName": "WinLock prices",
+  "Intent": "APPLY",
+  "StartTime": "2026-12-21T03:32:35Z",
+  "EndTime": "2026-12-21T03:33:35Z",
+  "Status": "SUCCEEDED",
+  "ChangeSet": [
+    {
+      "ChangeType": "AddRegions",
+      "Entity": {
+        "Type": "AmiProduct@1.0",
+        "Identifier": "prod-stlodxhqf7p72@3"
+      },
+      "Details": "{\"Regions\":[\"us-east-1\"]}",
+      "DetailsDocument": {
+        "Regions": [
+          "us-east-1"
+        ]
+      },
+      "ErrorDetailList": []
+    },
+    {
+      "ChangeType": "AddDimensions",
+      "Entity": {
+        "Type": "AmiProduct@1.0",
+        "Identifier": "prod-stlodxhqf7p72@3"
+      },
+      "Details": "[{\"Types\":[\"Metered\"],\"Description\":\"t3.medium\",\"Unit\":\"Hrs\",\"Key\":\"t3.medium\",\"Name\":\"t3.medium\"},{\"Types\":[\"Metered\"],\"Description\":\"t3.large\",\"Unit\":\"Hrs\",\"Key\":\"t3.large\",\"Name\":\"t3.large\"},{\"Types\":[\"Metered\"],\"Description\":\"t3.xlarge\",\"Unit\":\"Hrs\",\"Key\":\"t3.xlarge\",\"Name\":\"t3.xlarge\"},{\"Types\":[\"Metered\"],\"Description\":\"t3.2xlarge\",\"Unit\":\"Hrs\",\"Key\":\"t3.2xlarge\",\"Name\":\"t3.2xlarge\"}]",
+      "DetailsDocument": [
+        {
+          "Types": [
+            "Metered"
+          ],
+          "Description": "t3.medium",
+          "Unit": "Hrs",
+          "Key": "t3.medium",
+          "Name": "t3.medium"
+        },
+        {
+          "Types": [
+            "Metered"
+          ],
+          "Description": "t3.large",
+          "Unit": "Hrs",
+          "Key": "t3.large",
+          "Name": "t3.large"
+        },
+        {
+          "Types": [
+            "Metered"
+          ],
+          "Description": "t3.xlarge",
+          "Unit": "Hrs",
+          "Key": "t3.xlarge",
+          "Name": "t3.xlarge"
+        },
+        {
+          "Types": [
+            "Metered"
+          ],
+          "Description": "t3.2xlarge",
+          "Unit": "Hrs",
+          "Key": "t3.2xlarge",
+          "Name": "t3.2xlarge"
+        }
+      ],
+      "ErrorDetailList": []
+    },
+    {
+      "ChangeType": "AddInstanceTypes",
+      "Entity": {
+        "Type": "AmiProduct@1.0",
+        "Identifier": "prod-stlodxhqf7p72@3"
+      },
+      "Details": "{\"InstanceTypes\":[\"t3.medium\",\"t3.large\",\"t3.xlarge\",\"t3.2xlarge\"]}",
+      "DetailsDocument": {
+        "InstanceTypes": [
+          "t3.medium",
+          "t3.large",
+          "t3.xlarge",
+          "t3.2xlarge"
+        ]
+      },
+      "ErrorDetailList": []
+    },
+    {
+      "ChangeType": "UpdatePricingTerms",
+      "Entity": {
+        "Type": "Offer@1.0",
+        "Identifier": "offer-i227n257eaozm@4"
+      },
+      "Details": "{\"Terms\":[{\"CurrencyCode\":\"USD\",\"RateCards\":[{\"RateCard\":[{\"DimensionKey\":\"t3.medium\",\"Price\":\"0.008\"},{\"DimensionKey\":\"t3.large\",\"Price\":\"0.015\"},{\"DimensionKey\":\"t3.xlarge\",\"Price\":\"0.020\"},{\"DimensionKey\":\"t3.2xlarge\",\"Price\":\"0.025\"}]}],\"Type\":\"UsageBasedPricingTerm\"}],\"PricingModel\":\"Usage\"}",
+      "DetailsDocument": {
+        "Terms": [
+          {
+            "CurrencyCode": "USD",
+            "RateCards": [
+              {
+                "RateCard": [
+                  {
+                    "DimensionKey": "t3.medium",
+                    "Price": "0.008"
+                  },
+                  {
+                    "DimensionKey": "t3.large",
+                    "Price": "0.015"
+                  },
+                  {
+                    "DimensionKey": "t3.xlarge",
+                    "Price": "0.020"
+                  },
+                  {
+                    "DimensionKey": "t3.2xlarge",
+                    "Price": "0.025"
+                  }
+                ]
+              }
+            ],
+            "Type": "UsageBasedPricingTerm"
+          }
+        ],
+        "PricingModel": "Usage"
+      },
+      "ErrorDetailList": []
+    }
+  ]
+}

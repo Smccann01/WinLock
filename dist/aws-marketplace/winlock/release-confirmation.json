@@ -1,0 +1,16 @@
+{
+  "product": "prod-stlodxhqf7p72",
+  "offer": "offer-i227n257eaozm",
+  "visibility": "Public",
+  "productState": "Active",
+  "offerState": "Released",
+  "versions": [
+    "0.32.9"
+  ],
+  "rates": {
+    "medium": "0.008",
+    "large": "0.015",
+    "xlarge": "0.020",
+    "2xlarge": "0.025"
+  }
+}

@@ -1,0 +1,38 @@
+/winlock disclosure verified
+/downloads disclosure verified
+/winlock/quick-start disclosure verified
+/winlock/validation disclosure verified
+/winlock/user-manual disclosure verified
+/winlock/administrator-recovery disclosure verified
+/winlock/validation.pdf matched 25692 bytes
+/winlock/administrator-recovery.pdf matched 262514 bytes
+/winlock/quick-start.pdf matched 46412 bytes
+/winlock/user-manual.pdf matched 2802106 bytes
+/assets/software/winlock/0.32.9/SHA256SUMS matched 176 bytes
+/assets/software/winlock/0.32.9/THIRD-PARTY-NOTICES.txt matched 77690 bytes
+/assets/winlock/guide-decisions.png?v=0.32.9 identical pixels
+/assets/winlock/guide-monitoring.png?v=0.32.9 identical pixels
+/assets/winlock/guide-tasks.png?v=0.32.9 identical pixels
+/assets/winlock/admin.png?v=0.32.9 identical pixels
+/assets/winlock/investigate.png?v=0.32.9 identical pixels
+/assets/winlock/guide-shadow.png?v=0.32.9 identical pixels
+/assets/winlock/guide-alerts.png?v=0.32.9 identical pixels
+/assets/winlock/guide-processes.png?v=0.32.9 identical pixels
+/assets/winlock/guide-history.png?v=0.32.9 identical pixels
+/assets/winlock/guide-services.png?v=0.32.9 identical pixels
+/assets/winlock/guide-incidents.png?v=0.32.9 identical pixels
+/assets/winlock/guide-accounts.png?v=0.32.9 identical pixels
+/assets/winlock/guide-sign-ins.png?v=0.32.9 identical pixels
+/assets/winlock/guide-tools.png?v=0.32.9 identical pixels
+/assets/winlock/guide-arm-once.png?v=0.32.9 identical pixels
+/assets/winlock/guide-startup.png?v=0.32.9 identical pixels
+/assets/winlock/guide-live.png?v=0.32.9 identical pixels
+/assets/winlock/guide-incident-response.png?v=0.32.9 identical pixels
+/assets/winlock/guide-winlock.png?v=0.32.9 identical pixels
+/assets/winlock/guide-files.png?v=0.32.9 identical pixels
+/assets/winlock/guide-recovery.png?v=0.32.9 identical pixels
+/assets/winlock/guide-listeners.png?v=0.32.9 identical pixels
+/assets/winlock/guide-policy-editor.png?v=0.32.9 identical pixels
+/assets/winlock/guide-protect.png?v=0.32.9 identical pixels
+/assets/winlock/guide-sessions.png?v=0.32.9 identical pixels
+/assets/winlock/dashboard.png?v=0.32.9 identical pixels

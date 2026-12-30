@@ -1,0 +1,166 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Single-use WinLock Windows test host. Delete after tests. Unsignalled deadline forces rollback if abandoned.
+Parameters:
+  LinuxImage:
+    Type: AWS::EC2::Image::Id
+  Image:
+    Type: AWS::EC2::Image::Id
+Resources:
+  Lab:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.214.0.0/24
+      EnableDnsSupport: true
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+  Attachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Lab
+      InternetGatewayId: !Ref Gateway
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Lab
+      CidrBlock: 10.214.0.0/26
+      AvailabilityZone: us-east-1a
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Lab
+  Internet:
+    Type: AWS::EC2::Route
+    DependsOn: Attachment
+    Properties:
+      RouteTableId: !Ref Routes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Gateway
+  Associate:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref Routes
+      SubnetId: !Ref Subnet
+  Isolated:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref Lab
+      GroupDescription: No inbound rules. HTTPS and isolated fixture egress only.
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+        - {IpProtocol: tcp, FromPort: 9443, ToPort: 9443, CidrIp: 203.0.113.42/32}
+        - {IpProtocol: tcp, FromPort: 9444, ToPort: 9444, CidrIp: 10.214.0.74/32}
+  Private:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Lab
+      CidrBlock: 10.214.0.64/26
+      AvailabilityZone: us-east-1a
+  ListenerGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref Lab
+      GroupDescription: Lab TCP listeners from Windows subnet only
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 9443, ToPort: 9444, CidrIp: 10.214.0.0/26}
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 127.0.0.1/32}
+  Listener:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LinuxImage
+      InstanceType: t3.micro
+      CreditSpecification: {CPUCredits: standard}
+      MetadataOptions: {HttpTokens: required}
+      SourceDestCheck: false
+      PrivateIpAddress: 10.214.0.74
+      SubnetId: !Ref Private
+      SecurityGroupIds: [!Ref ListenerGroup]
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          set -eu
+          ip address add 203.0.113.42/32 dev lo
+          cat >/opt/listen.py <<'PYTHON'
+          import socket,sys,threading
+          def hold(c):
+              with c:
+                  c.settimeout(250)
+                  try: c.recv(1)
+                  except OSError: pass
+          with socket.create_server((sys.argv[1],int(sys.argv[2]))) as s:
+              while True:
+                  c,_=s.accept()
+                  threading.Thread(target=hold,args=(c,),daemon=True).start()
+          PYTHON
+          systemd-run --unit=winlock-control --property=User=nobody /usr/bin/python3 /opt/listen.py 10.214.0.74 9444
+          systemd-run --unit=winlock-target --property=User=nobody /usr/bin/python3 /opt/listen.py 203.0.113.42 9443
+  TargetRoute:
+    Type: AWS::EC2::Route
+    Properties:
+      RouteTableId: !Ref Routes
+      DestinationCidrBlock: 203.0.113.42/32
+      InstanceId: !Ref Listener
+  Transfer:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - {Status: Enabled, ExpirationInDays: 1}
+  RunnerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: WinLockLab
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [ssm:UpdateInstanceInformation, ssmmessages:CreateControlChannel, ssmmessages:CreateDataChannel, ssmmessages:OpenControlChannel, ssmmessages:OpenDataChannel]
+                Resource: '*'
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub '${Transfer.Arn}/lab.zip'
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref RunnerRole]
+  Windows:
+    Type: AWS::EC2::Instance
+    DependsOn: [Internet, Associate, TargetRoute]
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: t3.large
+      CreditSpecification: {CPUCredits: standard}
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      InstanceInitiatedShutdownBehavior: terminate
+      IamInstanceProfile: !Ref Profile
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: true
+          DeleteOnTermination: true
+          SubnetId: !Ref Subnet
+          GroupSet: [!Ref Isolated]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 40, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      Tags:
+        - {Key: Name, Value: !Ref 'AWS::StackName'}
+  Deadline:
+    Type: AWS::CloudFormation::WaitCondition
+    DependsOn: Windows
+    CreationPolicy:
+      ResourceSignal: {Count: 1, Timeout: PT160M}

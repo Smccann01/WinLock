@@ -1,0 +1,21 @@
+{
+  "ChangeSetId": "datyh7p4b3x7mhf7wt2qsfyg6",
+  "ChangeSetArn": "arn:aws:aws-marketplace:us-east-1:740185440674:AWSMarketplace/ChangeSet/datyh7p4b3x7mhf7wt2qsfyg6",
+  "ChangeSetName": "WinLock hourly-release",
+  "Intent": "APPLY",
+  "StartTime": "2026-12-21T06:02:08Z",
+  "EndTime": "2026-12-21T06:03:45Z",
+  "Status": "SUCCEEDED",
+  "ChangeSet": [
+    {
+      "ChangeType": "ReleaseOffer",
+      "Entity": {
+        "Type": "Offer@1.0",
+        "Identifier": "offer-i227n257eaozm@5"
+      },
+      "Details": "{}",
+      "DetailsDocument": {},
+      "ErrorDetailList": []
+    }
+  ]
+}

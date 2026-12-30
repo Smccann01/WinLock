@@ -1,0 +1,30 @@
+[
+  {
+    "ChangeType": "UpdateInformation",
+    "Entity": {
+      "Type": "AmiProduct@1.0",
+      "Identifier": "prod-stlodxhqf7p72@1"
+    },
+    "DetailsDocument": {
+      "ProductTitle": "WinLock for Windows Server 2025",
+      "ShortDescription": "Investigate Windows Server activity from a local dashboard. Review processes, services, network listeners and incident history on a new EC2 instance.",
+      "LongDescription": "Start a Windows Server 2025 Datacenter instance with WinLock configured for local monitoring. Open the dashboard in a private administrator desktop session. Trace suspicious activity to processes, review recent sign-ins and inspect service, scheduled task and startup changes. Review supporting observations in the incident timeline before deciding whether to act.\n\nShadow Defense lets you review proposed responses. Authorized administrators can review temporary network restrictions and recovery options. Security log coverage depends on local auditing and access settings. Monitoring evidence and exported reports can contain sensitive host information. Restrict access to approved operators.\n\nThis software charge covers the preconfigured EC2 image for one running instance. The standalone WinLock installer is available separately at no charge. This image monitors the server launched from it. It does not cover existing instances or provide managed incident response. Windows, EC2, storage and network charges are separate. No Academy membership is required. The optional hosted exchange is excluded. Allow outbound connectivity to Microsoft certificate and update services during deployment.",
+      "Highlights": [
+        "Review processes, listeners and service changes alongside incident evidence on the same Windows host.",
+        "Inspect proposed responses in Shadow Defense before approving network changes.",
+        "Keep evidence local and export reports for authorized incident responders."
+      ],
+      "Categories": [
+        "Security"
+      ],
+      "SearchKeywords": [
+        "Windows Server",
+        "incident response",
+        "host monitoring",
+        "network monitoring",
+        "security"
+      ],
+      "SupportDescription": "Email support@tech-academy.online with the WinLock version, EC2 instance type and steps to reproduce the issue. Exclude passwords, keys and unredacted logs."
+    }
+  }
+]

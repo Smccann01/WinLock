@@ -1,0 +1,222 @@
+[
+  {
+    "id": "orientation",
+    "title": "Find the right screen",
+    "page": 2
+  },
+  {
+    "id": "navigation",
+    "title": "Shortcuts, search and approvals",
+    "page": 3
+  },
+  {
+    "id": "overview",
+    "title": "Read the latest observation",
+    "page": 4
+  },
+  {
+    "id": "evidence",
+    "title": "Read the five dashboard tabs",
+    "page": 5
+  },
+  {
+    "id": "trace",
+    "title": "Trace a listener to its owner",
+    "page": 6
+  },
+  {
+    "id": "investigate",
+    "title": "Run an investigation",
+    "page": 7
+  },
+  {
+    "id": "cases",
+    "title": "Compare reviews and preserve a case",
+    "page": 8
+  },
+  {
+    "id": "monitoring",
+    "title": "Check the service in Admin",
+    "page": 9
+  },
+  {
+    "id": "report",
+    "title": "Export a report safely",
+    "page": 10
+  },
+  {
+    "id": "keyboard",
+    "title": "Help and keyboard navigation",
+    "page": 11
+  },
+  {
+    "id": "summary",
+    "title": "Select the right file",
+    "page": 12
+  },
+  {
+    "id": "winlock",
+    "title": "WinLock",
+    "page": 13
+  },
+  {
+    "id": "incidents",
+    "title": "Incidents",
+    "page": 14
+  },
+  {
+    "id": "protect",
+    "title": "Protect",
+    "page": 15
+  },
+  {
+    "id": "live-defense",
+    "title": "Live Defense",
+    "page": 16
+  },
+  {
+    "id": "shadow-defense",
+    "title": "Shadow Defense",
+    "page": 17
+  },
+  {
+    "id": "arm-once",
+    "title": "Arm once",
+    "page": 18
+  },
+  {
+    "id": "policy-editor",
+    "title": "Policy editor",
+    "page": 19
+  },
+  {
+    "id": "decisions",
+    "title": "Decisions",
+    "page": 20
+  },
+  {
+    "id": "services",
+    "title": "Services",
+    "page": 21
+  },
+  {
+    "id": "processes",
+    "title": "Processes",
+    "page": 22
+  },
+  {
+    "id": "listeners",
+    "title": "Listeners",
+    "page": 23
+  },
+  {
+    "id": "startup",
+    "title": "Startup",
+    "page": 24
+  },
+  {
+    "id": "tasks",
+    "title": "Tasks",
+    "page": 25
+  },
+  {
+    "id": "accounts",
+    "title": "Accounts",
+    "page": 26
+  },
+  {
+    "id": "sessions",
+    "title": "Sessions",
+    "page": 27
+  },
+  {
+    "id": "sign-ins",
+    "title": "Sign-ins",
+    "page": 28
+  },
+  {
+    "id": "files",
+    "title": "Files",
+    "page": 29
+  },
+  {
+    "id": "alerts",
+    "title": "Alerts",
+    "page": 30
+  },
+  {
+    "id": "tools",
+    "title": "Tools",
+    "page": 31
+  },
+  {
+    "id": "history",
+    "title": "History",
+    "page": 32
+  },
+  {
+    "id": "rule-reference",
+    "title": "Nine alert rules and what they mean",
+    "page": 33
+  },
+  {
+    "id": "observer",
+    "title": "Shadow Defense walkthrough",
+    "page": 34
+  },
+  {
+    "id": "evaluation",
+    "title": "Review and compare",
+    "page": 35
+  },
+  {
+    "id": "response-map",
+    "title": "Choose the right response",
+    "page": 36
+  },
+  {
+    "id": "incident-response",
+    "title": "From a file change to a live review",
+    "page": 37
+  },
+  {
+    "id": "recovery-check",
+    "title": "Recover and verify a restriction",
+    "page": 38
+  },
+  {
+    "id": "exchange",
+    "title": "HoneyMesh Exchange and delivery",
+    "page": 39
+  },
+  {
+    "id": "identity",
+    "title": "Interpret program evidence",
+    "page": 40
+  },
+  {
+    "id": "playbooks",
+    "title": "Use the four recovery checklists",
+    "page": 41
+  },
+  {
+    "id": "approval-states",
+    "title": "Read controller states and timers",
+    "page": 42
+  },
+  {
+    "id": "walkthrough",
+    "title": "Worked case · A new reporting service",
+    "page": 43
+  },
+  {
+    "id": "practice-file",
+    "title": "Worked case · A file changed twice",
+    "page": 44
+  },
+  {
+    "id": "troubleshooting",
+    "title": "Troubleshoot a missing result",
+    "page": 45
+  }
+]

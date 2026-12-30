@@ -1,0 +1,24 @@
+{
+  "ChangeSetId": "c5akqdcfrfm60ero6ronulwvy",
+  "ChangeSetArn": "arn:aws:aws-marketplace:us-east-1:740185440674:AWSMarketplace/ChangeSet/c5akqdcfrfm60ero6ronulwvy",
+  "ChangeSetName": "WinLock description",
+  "Intent": "APPLY",
+  "StartTime": "2026-12-21T00:05:42Z",
+  "EndTime": "2026-12-21T00:05:54Z",
+  "Status": "SUCCEEDED",
+  "ChangeSet": [
+    {
+      "ChangeType": "UpdateInformation",
+      "Entity": {
+        "Type": "Offer@1.0",
+        "Identifier": "offer-i227n257eaozm@3"
+      },
+      "Details": "{\"Name\":\"WinLock for Windows Server 2025 - hourly\",\"Description\":\"Monitor and investigate activity on one new Windows Server 2025 EC2 instance. Software is billed hourly by instance type. AWS infrastructure and Windows charges apply separately. No Academy or hosted exchange membership required.\"}",
+      "DetailsDocument": {
+        "Name": "WinLock for Windows Server 2025 - hourly",
+        "Description": "Monitor and investigate activity on one new Windows Server 2025 EC2 instance. Software is billed hourly by instance type. AWS infrastructure and Windows charges apply separately. No Academy or hosted exchange membership required."
+      },
+      "ErrorDetailList": []
+    }
+  ]
+}
